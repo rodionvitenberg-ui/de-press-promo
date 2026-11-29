@@ -48,7 +48,11 @@ export type PageSlug =
   | "values"
   | "contact"
   | "privacy"
+  | "terms"
   | "support"
+  | "shop"
+  | "pro"
+  | "account"
   | "not-found";
 
 declare global {
@@ -73,6 +77,10 @@ export const PAGE_STATES: Record<PageSlug, string> = {
   values: "VALUES_STATE",
   contact: "CAREERS_STATE",
   privacy: "PRIVACY_STATE",
+  terms: "PRIVACY_STATE",
   support: "PRIVACY_STATE",
+  shop: "PRIVACY_STATE",
+  pro: "PRIVACY_STATE",
+  account: "PRIVACY_STATE",
   "not-found": "CAREERS_STATE",
 };

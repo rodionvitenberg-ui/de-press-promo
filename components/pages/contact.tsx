@@ -1,4 +1,5 @@
 import type { PageContentProps, PageModule } from "./renderer";
+import { contactEmail } from "@/components/shop/shop-api";
 import {
   CookieBar,
   SceneRoot,
@@ -55,25 +56,20 @@ const SENTENCES = [
 ];
 
 type Country = {
-  /** Maps link of the empty .contact-country__link (aria-label is NOT localized — legacy pipeline never touched it). */
-  map: string;
   name: string;
   text: string;
 };
 
 const COUNTRIES: Country[] = [
   {
-    map: "https://maps.app.goo.gl/QLrbQe5WPhrRh58b9",
     name: "common.word.silence",
     text: "contact.country.silence",
   },
   {
-    map: "https://maps.app.goo.gl/pFgX1QnHKBYaRA3m9",
     name: "common.word.empathy",
     text: "contact.country.empathy",
   },
   {
-    map: "https://maps.app.goo.gl/pM9YBEdDGppzd3Po6",
     name: "common.word.care",
     text: "contact.country.care",
   },
@@ -130,36 +126,26 @@ function ContactContent({ t, locale, path, href }: PageContentProps) {
             <div className="contact-footer js-in-view">
               <div className="contact-footer__title">
                 <a
-                  href="mailto:hello@de-press.co"
+                  href={`mailto:${contactEmail()}`}
                   className="contact-email appear-fade-up"
                 >
-                  hello@de-press.co
+                  {contactEmail()}
                 </a>
 
                 <ul>
-                  {/* Кнопка X скрыта до появления рабочего аккаунта
                   <li>
-                    <a href="https://x.com/soshallitbe5" target="_blank">
-                      {t("X")}
-                    </a>
-                  </li>
-                  */}
-                  <li>
-                    <a href="mailto:hello@de-press.co" target="_blank">
+                    <a href={`mailto:${contactEmail()}`}>
                       {t("E-mail")}
                     </a>
                   </li>
                   <li>
-                    <a href={href("/values/")} target="_blank">
+                    <a href={href("/values/")}>
                       {t("contact.digestTitle")}
                     </a>
                   </li>
                   <li>
-                    <a
-                      href="https://github.com/de-pressco/de-press"
-                      target="_blank"
-                    >
-                      {t("GitHub")}
+                    <a href={href("/pro/")}>
+                      {t("shared.menu.pro")}
                     </a>
                   </li>
                 </ul>
@@ -171,13 +157,6 @@ function ContactContent({ t, locale, path, href }: PageContentProps) {
                     key={country.name}
                     className={`contact-country appear-fade-up appear-delay--${i + 1}`}
                   >
-                    <a
-                      href={country.map}
-                      target="_blank"
-                      className="contact-country__link"
-                      aria-label={country.name}
-                    />
-
                     <div className="contact-country__text">
                       <h2>
                         {t(country.name)} <b>.</b>

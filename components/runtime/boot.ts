@@ -31,7 +31,11 @@ const PAGE_MATCAPS: Record<PageSlug, [number, number]> = {
   values: [1, 0],
   contact: [1, 0],
   privacy: [3, 3],
+  terms: [3, 3],
   support: [3, 3],
+  shop: [3, 3],
+  pro: [3, 3],
+  account: [3, 3],
   "not-found": [1, 0],
 };
 

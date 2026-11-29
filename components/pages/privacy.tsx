@@ -11,58 +11,17 @@ import {
 } from "./shared";
 
 /**
- * Privacy — originalized JSX page (was components/legacy/PrivacyContent.tsx,
- * retired after the rework — git history keeps it). Full site page like
- * about/values: shared chrome + island on its own PRIVACY_STATE pose (the
- * about pose, raised and shifted right of the title). Copy follows the
- * project copywriting guidelines — plain, conversational, no catalog-speak —
- * while keeping the A4 factual inventory (GDPR-docs/PRIVACY.md). Content
- * styles live in depress.css (.privacy-*).
+ * Tarot Tree Privacy Policy — aligned 1:1 with the in-app Privacy Policy
+ * (local-first personal context, ≤1024 px JPEG card scans, structured Oracle
+ * prompts, optional account & encrypted device migration).
  */
-
-/** List sections: section title → items (dictionary keys). */
-const SECTIONS: { title: string; items: string[] }[] = [
-  {
-    title: "privacy.storedTitle",
-    items: [
-      "privacy.stored.session",
-      "privacy.stored.alias",
-      "privacy.stored.email",
-      "privacy.stored.telegramId",
-      "privacy.stored.stories",
-      "privacy.stored.voice",
-      "privacy.stored.notifications",
-      "privacy.stored.solana",
-    ],
-  },
-  {
-    title: "common.notHereTitle",
-    items: [
-      "privacy.notHere.ip",
-      "privacy.notHere.userAgent",
-      "privacy.notHere.logs",
-      "privacy.notHere.analytics",
-      "privacy.notHere.likes",
-      "privacy.notHere.keys",
-    ],
-  },
-  {
-    title: "privacy.retentionTitle",
-    items: [
-      "privacy.retention.voice",
-      "privacy.retention.video",
-      "privacy.retention.session",
-    ],
-  },
-];
-
-/** «Не веришь — проверь»: principles, self-hosting and CTA in one closing section. */
-const TRUST_ITEMS = [
-  "privacy.verify.registration",
-  "privacy.verify.data",
-  "privacy.verify.code",
-  "privacy.verify.practices",
-];
+const PRIVACY_SECTIONS = [
+  { title: "privacy.tt.s1.title", body: "privacy.tt.s1.body" },
+  { title: "privacy.tt.s2.title", body: "privacy.tt.s2.body" },
+  { title: "privacy.tt.s3.title", body: "privacy.tt.s3.body" },
+  { title: "privacy.tt.s4.title", body: "privacy.tt.s4.body" },
+  { title: "privacy.tt.s5.title", body: "privacy.tt.s5.body" },
+] as const;
 
 function PrivacyContent({ t, locale, path, href }: PageContentProps) {
   return (
@@ -90,40 +49,23 @@ function PrivacyContent({ t, locale, path, href }: PageContentProps) {
                 {t("common.privacy")}
               </h1>
               <p className="privacy-lead appear-fade-up appear-delay--2">
-                {t(
-                  "privacy.lead",
-                )}
+                {t("privacy.lead")}
               </p>
             </header>
 
-            {SECTIONS.map((section) => (
+            {PRIVACY_SECTIONS.map((section) => (
               <section className="privacy-section js-in-view" key={section.title}>
                 <h2 className="privacy-subtitle appear-fade-up">{t(section.title)}</h2>
-                <ul className="privacy-list appear-fade-up appear-delay--1">
-                  {section.items.map((item) => (
-                    <li key={item}>{t(item)}</li>
-                  ))}
-                </ul>
+                <div className="privacy-text appear-fade-up appear-delay--1">
+                  <p>{t(section.body)}</p>
+                </div>
               </section>
             ))}
 
             <section className="privacy-section js-in-view">
-              <h2 className="privacy-subtitle appear-fade-up">{t("privacy.verifyTitle")}</h2>
-              <ul className="privacy-list appear-fade-up appear-delay--1">
-                {TRUST_ITEMS.map((item) => (
-                  <li key={item}>{t(item)}</li>
-                ))}
-              </ul>
-              <div className="privacy-text appear-fade-up appear-delay--1">
-                <p>
-                  {t(
-                    "privacy.verify.selfHosted",
-                  )}
-                </p>
-              </div>
-              <a href={href("/")} className="privacy-more link link--under">
+              <a href={href("/terms/")} className="privacy-more link link--under">
                 {" "}
-                <span className="link-label">{t("common.watchHowItWorks")}</span>{" "}
+                <span className="link-label">{t("common.terms")}</span>{" "}
                 <span className="link-line" />{" "}
                 <span className="link-line--anim" />{" "}
               </a>

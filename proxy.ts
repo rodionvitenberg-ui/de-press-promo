@@ -27,7 +27,11 @@ const PUBLIC_PATHS = new Set([
   "/contact/",
   "/support/",
   "/privacy/",
+  "/terms/",
   "/safety/",
+  "/shop/",
+  "/pro/",
+  "/account/",
 ]);
 
 const COOKIE_OPTIONS = {
@@ -59,11 +63,14 @@ export function proxy(request: NextRequest) {
   // Normalize to the trailing-slash page form.
   const norm = pathname === "/" ? "/" : pathname.endsWith("/") ? pathname : `${pathname}/`;
 
-  // (b) ?dp-locale=<locale> (footer switcher) → store the choice, drop the query.
-  const want = request.nextUrl.searchParams.get(LOCALE_COOKIE);
+  // (b) ?dp-locale=<locale> (footer switcher) or ?lang=<locale> (app deep link) → store choice.
+  const want =
+    request.nextUrl.searchParams.get(LOCALE_COOKIE) ??
+    request.nextUrl.searchParams.get("lang");
   if (want && isLocale(want) && PUBLIC_PATHS.has(norm)) {
     const url = request.nextUrl.clone();
     url.searchParams.delete(LOCALE_COOKIE);
+    url.searchParams.delete("lang");
     const res = NextResponse.redirect(url, 307);
     res.cookies.set(LOCALE_COOKIE, want, COOKIE_OPTIONS);
     return res;

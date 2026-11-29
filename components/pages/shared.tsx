@@ -1,4 +1,5 @@
 import type { Locale, Translator } from "@/i18n/core";
+import { appBaseUrl, contactEmail } from "@/components/shop/shop-api";
 import { LangSwitcher, tx } from "./renderer";
 
 /**
@@ -33,16 +34,16 @@ export function SiteHeader({ t, href }: SharedProps) {
         </a>
       </div>
 
-      <a href={href("/safety/")} className="site-header-posts">
+      <a href={href("/pro/")} className="site-header-posts">
         {" "}
         <span className="svg svg-caret-left">
           <svg width="6" height="11">
             <use xlinkHref="/static/assets/spritesheet.svg#caret-left" />
           </svg>
         </span>
-        {tx(t, " meta.safety.title")}
+        {tx(t, " shared.menu.pro")}
       </a>{" "}
-      <a href="https://app.de-press.co" target="_blank" className="site-header-cases">
+      <a href={appBaseUrl()} target="_blank" rel="noopener noreferrer" className="site-header-cases">
         {" "}
         <span className="svg svg-caret-left">
           <svg width="6" height="11">
@@ -115,6 +116,9 @@ export function SiteMenuPanel() {
 
 const MENU_ITEMS = [
   { key: "home", bare: "/", label: "shared.menu.home" },
+  { key: "pro", bare: "/pro/", label: "shared.menu.pro" },
+  { key: "shop", bare: "/shop/", label: "shared.menu.shop" },
+  { key: "account", bare: "/account/", label: "shared.menu.account" },
   { key: "about", bare: "/about/", label: "shared.menu.about" },
   { key: "values", bare: "/values/", label: "shared.menu.values" },
   { key: "contact", bare: "/contact/", label: "shared.menu.contact" },
@@ -122,17 +126,11 @@ const MENU_ITEMS = [
 ];
 
 export const MENU_SOCIALS = [
-  // Кнопка X скрыта до появления рабочего аккаунта — вернуть:
-  // { href: "https://x.com/soshallitbe5", icon: "x", label: "X" },
-  { href: "https://github.com/de-pressco/de-press", icon: "dribbble", label: "GitHub" },
-  { href: "mailto:hello@de-press.co", icon: "twitter", label: "E-mail" },
+  { href: `mailto:${contactEmail()}`, icon: "twitter", label: "E-mail" },
 ];
 
 export const FOOTER_SOCIALS = [
-  // Кнопка X скрыта до появления рабочего аккаунта — вернуть:
-  // { href: "https://x.com/soshallitbe5", icon: "x", label: "X" },
-  { href: "https://github.com/de-pressco/de-press", icon: "dribbble", label: "Gh" },
-  { href: "mailto:hello@de-press.co", icon: "twitter", label: "@" },
+  { href: `mailto:${contactEmail()}`, icon: "twitter", label: "@" },
 ];
 
 export function SocialItem({
@@ -142,9 +140,10 @@ export function SocialItem({
   s: { href: string; icon: string; label: string };
   t: Translator;
 }) {
+  const isMail = s.href.startsWith("mailto:");
   return (
     <li>
-      <a href={s.href} target="_blank">
+      <a href={s.href} {...(isMail ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
         {" "}
         <span className="u-from-mobile">
           {" "}
@@ -250,13 +249,19 @@ export function SiteFooter({
         <div className="site-footer-bottom">
           <p className="site-footer-contact appear-fade-up">
             {tx(t, "shared.footer.help ")}
-            <a href="mailto:hello@de-press.co">hello@de-press.co</a>
+            <a href={`mailto:${contactEmail()}`}>{contactEmail()}</a>
           </p>
 
           <div className="site-footer-right">
             <p className="site-footer-newsletter appear-fade-up appear-delay--4">
+              <a href={href("/terms/")}>
+                {tx(t, "common.terms")}
+              </a>{" | "}
               <a href={href("/privacy/")}>
                 {tx(t, "common.privacy")}
+              </a>{" | "}
+              <a href={href("/pro/")}>
+                {tx(t, "shared.menu.pro")}
               </a>{" | "}
               <a href={href("/support/")}>
                 {tx(t, "common.support")}

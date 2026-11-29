@@ -1,4 +1,5 @@
 import { Fx, tx, type PageContentProps, type PageModule } from "./renderer";
+import { apkDownloadUrl, appBaseUrl, contactEmail } from "@/components/shop/shop-api";
 import {
   CaretRight,
   CookieBar,
@@ -133,7 +134,7 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
 
       <div className="site-container" data-router-wrapper="">
           <main data-router-view="home" role="main">
-            <h1 className="u-visually-hidden">de-press</h1>
+            <h1 className="u-visually-hidden">Tarot Tree</h1>
 
             <picture className="home-background js-in-view appear-fade">
               <source data-srcset="/static/assets/images/home/background-xxs.png" media="(max-width: 450px)" />
@@ -167,16 +168,16 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
                     <span>{t("home.hero.sub2")}</span>{" "}
                     <span>{t("home.hero.sub3")}</span>
                   </p>
-                  <a href="https://app.de-press.co" target="_blank" className="home-app-link link link--under">
+                  <a href={appBaseUrl()} target="_blank" rel="noreferrer" className="home-app-link link link--under">
                     {" "}
                     <span className="link-label">{t("home.hero.appLink")}</span>{" "}
                     <span className="link-line" />{" "}
                     <span className="link-line--anim" />{" "}
                   </a>
                   <ul>
-                    {/* Кнопка X скрыта до появления рабочего аккаунта: <li><a href="https://x.com/soshallitbe5" target="_blank">{t("X")}</a></li> */}
-                    <li><a href="https://github.com/de-pressco/de-press" target="_blank">{t("GitHub")}</a></li>
-                    <li><a href="mailto:hello@de-press.co" target="_blank">{t("E-mail")}</a></li>
+                    <li><a href={href("/pro/")}>{t("home.hero.proLink")}</a></li>
+                    <li><a href={apkDownloadUrl()}>{t("home.hero.apkLink")}</a></li>
+                    <li><a href={`mailto:${contactEmail()}`}>{t("E-mail")}</a></li>
                   </ul>
                 </div>
               </div>

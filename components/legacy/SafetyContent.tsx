@@ -20,14 +20,6 @@ export function SafetyContent({ locale }: { locale: Locale }) {
         </p>
 
         <h2>{t("safety.callTitle")}</h2>
-        <div className="dp-safety__phones">
-          <a className="dp-safety__phone" href="tel:112">
-            112
-          </a>
-          <a className="dp-safety__phone" href="tel:103">
-            103
-          </a>
-        </div>
         <p className="dp-safety__note">
           {t(
             "safety.callText",

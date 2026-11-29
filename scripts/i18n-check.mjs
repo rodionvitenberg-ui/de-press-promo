@@ -38,6 +38,8 @@ const PAGES = [
   { name: "safety", path: "/safety/" },
   { name: "privacy", path: "/privacy/" },
   { name: "support", path: "/support/" },
+  { name: "shop", path: "/shop/" },
+  { name: "account", path: "/account/" },
 ];
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3111";
 const CYRILLIC = /[\u0400-\u04FF]/;
@@ -51,6 +53,8 @@ const T_SOURCE_FILES = [
   "components/pages/contact.tsx",
   "components/pages/privacy.tsx",
   "components/pages/support.tsx",
+  "components/pages/shop.tsx",
+  "components/pages/account.tsx",
   "components/pages/not-found.tsx",
   "components/legacy/SafetyContent.tsx",
   "app/not-found.tsx",
@@ -61,6 +65,8 @@ const T_SOURCE_FILES = [
   "app/(legacy)/[lang]/safety/page.tsx",
   "app/(legacy)/[lang]/privacy/page.tsx",
   "app/(legacy)/[lang]/support/page.tsx",
+  "app/(legacy)/[lang]/shop/page.tsx",
+  "app/(legacy)/[lang]/account/page.tsx",
 ];
 
 let failures = 0;

@@ -55,7 +55,7 @@ export default function NotFoundClient() {
   useEffect(() => {
     if (locale === DEFAULT_LOCALE) return;
     document.documentElement.lang = locale;
-    document.title = `${getTranslator(locale)(notFoundPage.PAGE_TITLE)} — de-press.co`;
+    document.title = getTranslator(locale)(notFoundPage.PAGE_TITLE);
   }, [locale]);
 
   return (
