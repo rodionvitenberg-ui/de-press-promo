@@ -1,6 +1,7 @@
 import { contactEmail } from "@/components/shop/shop-api";
 import { Fx, type PageContentProps, type PageModule } from "./renderer";
 import {
+  CaretRight,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -14,6 +15,16 @@ import {
  * About — originalized JSX page (was components/legacy/markups/about.ts;
  * the legacy snapshot was deleted in A3 — git history keeps it).
  */
+
+const PRODUCTS = [
+  "about.products.noLikes",
+  "about.products.noComments",
+  "about.products.authorChat",
+  "about.products.openTech",
+  "about.products.emotionMaps",
+  "about.products.antiPanic",
+  "about.products.helper",
+];
 
 function AboutContent({ t, locale, path, href }: PageContentProps) {
   return (
@@ -66,25 +77,79 @@ function AboutContent({ t, locale, path, href }: PageContentProps) {
               />
             </header>
 
-            <article className="reading-column">
-              <p>{t("about.mission")}</p>
-              <h2>{t("about.howTitle")}</h2>
-              <p>
-                {t("about.howText1")} {t("about.howText2")}
-              </p>
-              <p>{t("about.howText3")}</p>
-              <section id="principles">
-                <h2>{t("about.invariants")}</h2>
+            <div className="about-item about-item--1 js-in-view">
+              <p className="about-headline appear-fade-up">{t("common.toStart")}</p>
+              <p className="about-tagline appear-fade-up appear-delay--2">{t("about.mission")}</p>
+            </div>
+
+            <div className="about-item about-item--2 js-in-view">
+              <p className="about-title about-title--small appear-fade-up">{t("about.meaningTitle")}</p>
+              <div className="about-text typeset appear-fade-up appear-delay--2">
+                <p>{t("about.meaningText")}</p>
+                <p>
+                  {t("about.tired")}
+                  <br />
+                  {t("about.goodNews")}
+                </p>
+              </div>
+            </div>
+
+            <div className="about-products">
+              <ul className="about-products-list">
+                {PRODUCTS.map((text) => (
+                  <li key={text} className="about-products-item js-in-view appear-fade-right">
+                    {t(text)}
+                  </li>
+                ))}
+              </ul>
+              <a href={href("/")} className="link link--caret js-in-view">
+                <span className="link--caret-text">{t("common.watchHowItWorks")}</span>
+                <CaretRight />
+              </a>
+            </div>
+
+            <header id="principles" className="about-header about-header--2 js-in-view">
+              <h2 className="u-visually-hidden">{t("about.invariants")}</h2>
+
+              <p className="about-headline appear-fade-up">{t("about.decidedTitle")}</p>
+              <Fx name="about-swagger" className="about-title fx-parent" t={t} />
+            </header>
+
+            <div className="about-item about-item--3 js-in-view appear-fade-up">
+              <div className="about-text typeset">
+                <p>{t("about.tableIntro")}</p>
+              </div>
+            </div>
+
+            <div className="about-item about-item--4 js-in-view">
+              <p className="about-headline appear-fade-up">{t("about.invariants")}</p>
+              <p className="about-tagline appear-fade-up appear-delay--2">{t("values.p3.text")}</p>
+            </div>
+
+            <div className="about-item about-item--5 js-in-view">
+              <h2 className="about-title about-title--small appear-fade-up">{t("privacy.storedTitle")}</h2>
+              <div className="about-text typeset appear-fade-up appear-delay--2">
                 <p>{t("values.p1.text")}</p>
                 <p>{t("values.p5.text")}</p>
-                <p>{t("values.p3.text")}</p>
-                <a href={href("/privacy/")}>{t("common.privacy")}</a>
-              </section>
-              <section id="contact">
-                <h2>{t("shared.footer.writeUs")}</h2>
+                <p><a href={href("/privacy/")}>{t("common.privacy")}</a></p>
+              </div>
+            </div>
+
+            <div className="about-item about-item--6 js-in-view appear-fade-up">
+              <h2 className="about-title about-title--small appear-fade-up">{t("about.howTitle")}</h2>
+              <div className="about-text typeset appear-fade-up appear-delay--2">
+                <p>{t("about.howText1")}</p>
+                <p>{t("about.howText2")}</p>
+                <p>{t("about.howText3")}</p>
+              </div>
+            </div>
+
+            <section id="contact" className="about-item about-item--7 js-in-view appear-fade-up">
+              <h2 className="about-title about-title--small">{t("shared.footer.writeUs")}</h2>
+              <div className="about-text typeset">
                 <a href={`mailto:${contactEmail()}`}>{contactEmail()}</a>
-              </section>
-            </article>
+              </div>
+            </section>
           </div>
         </main>
       </div>

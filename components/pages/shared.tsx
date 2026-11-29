@@ -119,6 +119,7 @@ const MENU_ITEMS = [
   { key: "almanac", bare: "/meanings/", label: "shared.menu.almanac" },
   { key: "shop", bare: "/shop/", label: "shared.menu.shop" },
   { key: "pro", bare: "/pro/", label: "shared.menu.pro" },
+  { key: "account", bare: "/account/", label: "shared.menu.account" },
 ];
 
 export const FOOTER_SOCIALS = [
@@ -158,14 +159,16 @@ export function SiteMenu({
         <ul className="site-menu-list">
           {MENU_ITEMS.map((item) => (
             <li key={item.key} className="site-menu-item">
-              <a href={href(item.key === "almanac" && locale === "ru" ? "/meanings/ru/" : item.bare)} className={active === item.key ? "is-active" : ""}>
+              <a
+                href={href(item.key === "almanac" && locale === "ru" ? "/meanings/ru/" : item.bare)}
+                className={active === item.key ? "is-active" : ""}
+                aria-current={active === item.key ? "page" : undefined}
+              >
                 {t(item.label)}
               </a>
             </li>
           ))}
         </ul>
-
-        <a className="menu-library" href={href("/account/")}>{t("account.libraryTitle")} →</a>
       </div>
     </div>
   );

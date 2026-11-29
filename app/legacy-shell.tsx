@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Legacy runtime shell, shared by app/(legacy)/layout.tsx and the root
- * app/not-found.tsx (the 404 renders outside the (legacy) group, inside the
- * minimal root layout).
+ * Shared styles and pre-paint navigation state for the promo pages and Almanac.
  *
  * main.css is linked (not imported) so url(../assets/...) keeps working.
  *
@@ -13,15 +11,19 @@ import type { ReactNode } from "react";
  * of a direct open.
  */
 
-/**
- * Runs inline, before the page markup parses. /safety/ is runtime-less — a
- * stored nav flag is dropped there. Otherwise a stored flag (set by the
- * leave-curtain on the previous page) marks `dp-nav-in` — the new page opens
- * already covered by the curtain; without a flag `dp-boot-load` shows the
- * loader cover from the first paint. The flag is consumed here — the runtime
- * reads only the html class (runtime/transition.ts).
- */
-const BOOT_STATE_SCRIPT = `(function(){try{if(/\\/(?:safety|account|shop|pro)\\/?$/.test(location.pathname)){sessionStorage.removeItem("dp-nav");return;}if(sessionStorage.getItem("dp-nav")==="1"){sessionStorage.removeItem("dp-nav");document.documentElement.classList.add("dp-nav-in");}else{document.documentElement.classList.add("dp-boot-load");}}catch(e){}})();`;
+// The leaving page sets the flag just before navigation. Direct visits to the
+// shop, PRO, account and reader skip the scene loader.
+const BOOT_STATE_SCRIPT = `(function () {
+  try {
+    var path = location.pathname.split("/")[1];
+    var fromLink = sessionStorage.getItem("dp-nav") === "1";
+    sessionStorage.removeItem("dp-nav");
+    if (path === "safety") return;
+    if (fromLink) document.documentElement.classList.add("dp-nav-in");
+    else if (!["account", "shop", "pro", "meanings"].includes(path))
+      document.documentElement.classList.add("dp-boot-load");
+  } catch (e) {}
+})();`;
 
 export function LegacyShell({ children }: { children: ReactNode }) {
   return (

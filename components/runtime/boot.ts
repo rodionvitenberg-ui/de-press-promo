@@ -95,11 +95,14 @@ export async function bootRuntime(options: BootOptions): Promise<RuntimeHandle> 
     options.dataPage in PAGE_STATES ? options.dataPage : "home"
   ) as PageSlug;
 
+  cleanups.push(initTransitions());
+
   if (["shop", "account", "pro"].includes(options.dataPage)) {
-    document.documentElement.classList.remove("dp-boot-load", "dp-nav-in");
+    document.documentElement.classList.remove("dp-boot-load");
     document.body.classList.remove("lock-scroll");
     const menu = initMenu(() => null);
     cleanups.push(menu.destroy, initHeader(menu.isOpen), initReveals().destroy);
+    if (viaNav) startNavExit(cleanups);
     if (options.dataPage === "pro") cleanups.push(initSupportCopy());
     return { destroy };
   }
@@ -149,7 +152,6 @@ export async function bootRuntime(options: BootOptions): Promise<RuntimeHandle> 
   const menu = initMenu(() => islandRef.current);
   cleanups.push(menu.destroy);
   cleanups.push(initHeader(menu.isOpen));
-  cleanups.push(initTransitions());
 
   if (slug === "contact" || slug === "not-found") cleanups.push(initTyped());
   if (slug === "support" || slug === "pro") cleanups.push(initSupportCopy());

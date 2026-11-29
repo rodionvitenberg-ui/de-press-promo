@@ -7,6 +7,7 @@ import {
 } from "@/components/pages/shared";
 import ReaderNavigation from "@/components/runtime/ReaderNavigation";
 import type { ReactNode } from "react";
+import { LegacyShell } from "@/app/legacy-shell";
 import { SiteDocument } from "@/components/SiteDocument";
 export { metadata } from "@/components/SiteDocument";
 
@@ -23,14 +24,14 @@ export default async function AlmanacLayout({
   const href = (route: string) => route;
   return (
     <SiteDocument lang={locale}>
-      <link rel="stylesheet" href="/static/css/main.css" />
-      <link rel="stylesheet" href="/static/css/depress.css" />
-      <SiteHeader t={t} href={href} />
-      <SiteMenuBack />
-      <SiteMenuPanel />
-      <SiteMenu locale={locale} active="almanac" t={t} href={href} />
-      <ReaderNavigation />
-      {children}
+      <LegacyShell>
+        <SiteHeader t={t} href={href} />
+        <SiteMenuBack />
+        <SiteMenuPanel />
+        <SiteMenu locale={locale} active="almanac" t={t} href={href} />
+        <ReaderNavigation />
+        {children}
+      </LegacyShell>
     </SiteDocument>
   );
 }

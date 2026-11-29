@@ -542,6 +542,7 @@ body::before {
 /* The anchor is a flex container; kill its UA underline at the source,
    otherwise it paints through the text items. SVG-only logo never needed it. */
 .site-header-logo {
+  color: #fff;
   text-decoration: none;
 }
 
@@ -552,7 +553,6 @@ body::before {
   font-size: 15px;
   line-height: 1.05;
   letter-spacing: 0.01em;
-  color: #fff; /* home theme — mirrors the old .site-header-logo svg{fill:#fff} */
 }
 
 .dp-logo-tld {
@@ -1551,9 +1551,6 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
 .shop-account-email {
   font-family: Heebo, Helvetica, Arial, sans-serif;
   font-size: 0.9rem;
-  color: #f0c7a4;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(240, 199, 164, 0.35);
 }
 
 .shop-hero-card {
@@ -2240,11 +2237,6 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
   line-height: 1.8;
 }
 
-.pro-secondary-links a {
-  color: #c4b5fd;
-  text-decoration: underline;
-}
-
 .pro-benefits-list {
   margin: 0;
   padding: 0 0 4px 18px;
@@ -2265,14 +2257,44 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
 .reading-column {max-width: 66ch; margin: 4rem auto; font: 1.15rem/1.65 Heebo, sans-serif;}
 .reading-column h2,.reading-column summary {font: 2rem/1.2 "GT Sectra Display", Georgia, serif; margin: 2em 0 .6em;}
 .reading-column p {margin: 1em 0;}
-.reading-column a {text-decoration: underline;}
 .reading-column section,.reading-column[id] {scroll-margin-top: 6rem;}
 .reading-column summary {cursor:pointer;}
+@media (min-width: 48em) and (max-width: 64.365em) {
+  [data-router-view="about"] .about-item--1 {
+    margin-top: 2rem;
+  }
+}
+.about-header[id], .about-item[id] {
+  scroll-margin-top: 6rem;
+}
+
+/* Keep the home link's right-aligned underline movement inside running text. */
+:is(.about-text, .reading-column, .reader, .pro-secondary-links, .site-footer-newsletter) a,
+.shop-back, .shop-account-email {
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: right bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  padding-bottom: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:is(.about-text, .reading-column, .reader, .pro-secondary-links, .site-footer-newsletter) a:is(:hover, :focus-visible),
+:is(.shop-back, .shop-account-email):is(:hover, :focus-visible) {
+  background-size: 80% 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.about-text, .reading-column, .reader, .pro-secondary-links, .site-footer-newsletter) a,
+  .shop-back, .shop-account-email {
+    transition: background-size 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+}
 .shop-step .shop-modal,.account-auth-box,.pro-card {background:transparent;box-shadow:none;border:0;padding:1rem 0;max-height:none;overflow:visible;}
 .shop-step .shop-modal {position:relative;width:100%;margin:0 auto;}
 .pro-plans {display:flex;flex-direction:column;}
 .pro-plan-tile {border-radius:0;border:0;border-bottom:1px solid currentColor;background:transparent;}
-.menu-library {display:inline-block;position:relative;z-index:2;color:white;font:500 1.15rem Gilroy, sans-serif;padding:1rem 0;text-decoration:underline;text-underline-offset:.25rem;}
 body:is([data-page="account"],[data-page="pro"],[data-page="shop"]) .site-loader {display:none;}
 .shop-header .appear-fade-up {opacity:1;transform:none;animation:none;}
 .shop-btn--primary,.pro-submit-btn {background:#e4e2e4;color:#151825;border:1px solid #e4e2e4;border-radius:3px;text-transform:none;letter-spacing:.02em;}
@@ -2281,4 +2303,4 @@ body:is([data-page="account"],[data-page="pro"],[data-page="shop"]) .site-loader
 @media (prefers-reduced-motion: reduce) {
   .site-menu *, .site-menu-panel, .site-menu-back, .site-menu-aurora {animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important;}
 }
-.menu-library:focus-visible,.site-header-button:focus-visible,.site-menu-list a:focus-visible,.shop-app :focus-visible,.pro-checkout :focus-visible,.reader a:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
+.site-header-button:focus-visible,.site-menu-list a:focus-visible,.shop-app :focus-visible,.pro-checkout :focus-visible,.reader a:focus-visible {outline:2px solid currentColor;outline-offset:3px;}

@@ -19,15 +19,23 @@ const NAV_FLAG = "dp-nav";
 
 /** The only runtime-less page: plain navigation, no curtain, flag dropped. */
 function isStaticRoute(pathname: string): boolean {
-  return /^\/(?:meanings|shop|pro|account|safety)(?:\/|$)/.test(pathname);
+  return pathname === "/safety/" || pathname === "/safety";
 }
 
 /** Intercept internal navigations: cover the screen, then leave the page. */
 export function initTransitions(): () => void {
-  let pending = false;
+  let timer: number | undefined;
+  const reset = () => {
+    window.clearTimeout(timer);
+    timer = undefined;
+    document.documentElement.classList.remove("dp-nav-cover");
+  };
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (event.persisted) reset();
+  };
 
   const onClick = (event: MouseEvent) => {
-    if (pending || event.defaultPrevented || event.button !== 0) return;
+    if (event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = (event.target as Element | null)?.closest?.("a[href]");
     if (!(link instanceof HTMLAnchorElement)) return;
@@ -35,7 +43,7 @@ export function initTransitions(): () => void {
 
     const url = new URL(link.href, location.href);
     if (url.origin !== location.origin) return;
-    if (isStaticRoute(url.pathname)) return;
+    if (isStaticRoute(url.pathname) || /\.[^/]+$/.test(url.pathname)) return;
     // Same-route hash links keep the native jump.
     if (
       url.pathname === location.pathname &&
@@ -46,18 +54,25 @@ export function initTransitions(): () => void {
     }
 
     event.preventDefault();
-    pending = true;
-    try {
-      sessionStorage.setItem(NAV_FLAG, "1");
-    } catch {
-      /* storage unavailable — the next page just loads plain */
-    }
+    if (timer !== undefined) return;
     document.documentElement.classList.add("dp-nav-cover");
-    window.setTimeout(() => window.location.assign(url.href), NAVIGATE_MS);
+    timer = window.setTimeout(() => {
+      try {
+        sessionStorage.setItem(NAV_FLAG, "1");
+      } catch {
+        /* storage unavailable — the next page just loads plain */
+      }
+      window.location.assign(url.href);
+    }, NAVIGATE_MS);
   };
 
   document.addEventListener("click", onClick);
-  return () => document.removeEventListener("click", onClick);
+  window.addEventListener("pageshow", onPageShow);
+  return () => {
+    document.removeEventListener("click", onClick);
+    window.removeEventListener("pageshow", onPageShow);
+    reset();
+  };
 }
 
 /**

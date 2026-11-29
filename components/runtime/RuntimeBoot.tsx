@@ -51,6 +51,7 @@ export default function RuntimeBoot({
 
     (async () => {
       const { bootRuntime } = await import("./boot");
+      if (destroyed) return;
       const handle = await bootRuntime({ dataPage });
       if (destroyed) {
         handle.destroy();
