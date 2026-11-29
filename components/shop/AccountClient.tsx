@@ -1,5 +1,6 @@
 "use client";
 
+import EmailSignIn from "./EmailSignIn";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -10,8 +11,6 @@ import {
   logoutSession,
   resolveBackendUrl,
   saveStoredSession,
-  startEmailAuth,
-  verifyEmailAuth,
   type AuthSession,
   type StoreProduct,
 } from "./shop-api";
@@ -33,22 +32,19 @@ export type AccountLabels = {
   openInApp: string;
   ownedBadge: string;
   loading: string;
+  retry: string;
+  offline: string;
   processing: string;
 };
 
 export default function AccountClient({ labels }: { labels: AccountLabels }) {
   const [session, setSession] = useState<AuthSession | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const [library, setLibrary] = useState<StoreProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [emailInput, setEmailInput] = useState("");
-  const [codeStep, setCodeStep] = useState(false);
-  const [codeInput, setCodeInput] = useState("");
-  const [devCode, setDevCode] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   const hydrate = useCallback(async (stored: AuthSession | null) => {
+    setUnavailable(false);
     if (!stored) {
       setSession(null);
       setLibrary([]);
@@ -61,14 +57,22 @@ export default function AccountClient({ labels }: { labels: AccountLabels }) {
         fetchMe(stored.token),
         fetchLibrary(stored.token),
       ]);
-      const fresh: AuthSession = { ...stored, verified: me.verified, email: me.email };
+      const fresh: AuthSession = {
+        ...stored,
+        verified: me.verified,
+        email: me.email,
+      };
       saveStoredSession(fresh);
       setSession(fresh);
       setLibrary(items);
-    } catch {
-      saveStoredSession(null);
-      setSession(null);
-      setLibrary([]);
+    } catch (err) {
+      if (err instanceof Error && "status" in err && err.status === 401) {
+        saveStoredSession(null);
+        setSession(null);
+        setLibrary([]);
+      } else {
+        setUnavailable(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -86,42 +90,6 @@ export default function AccountClient({ labels }: { labels: AccountLabels }) {
     };
   }, [hydrate]);
 
-  const handleSendCode = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await startEmailAuth(emailInput.trim());
-      setDevCode(res.devCode ?? null);
-      if (res.devCode) setCodeInput(res.devCode);
-      setCodeStep(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send verification code.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!codeInput.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const next = await verifyEmailAuth(codeInput.trim());
-      saveStoredSession(next);
-      setCodeStep(false);
-      setCodeInput("");
-      setDevCode(null);
-      await hydrate(next);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid code.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handleSignOut = async () => {
     if (session) await logoutSession(session.token);
     saveStoredSession(null);
@@ -133,59 +101,18 @@ export default function AccountClient({ labels }: { labels: AccountLabels }) {
     return <div className="shop-status">{labels.loading}</div>;
   }
 
-  if (!session?.verified) {
+  if (unavailable)
     return (
-      <section className="account-auth-box">
-        <h2 className="account-section-title">{labels.emailTitle}</h2>
-        <p className="shop-modal-desc">{labels.emailHint}</p>
-        {error && <div className="shop-alert">{error}</div>}
-        {!codeStep ? (
-          <form onSubmit={handleSendCode} className="shop-form">
-            <input
-              type="email"
-              required
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-              placeholder={labels.emailPlaceholder}
-              className="shop-input"
-              autoComplete="email"
-            />
-            <button type="submit" className="shop-btn shop-btn--primary" disabled={busy}>
-              {busy ? labels.processing : labels.sendCode}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleVerify} className="shop-form">
-            {devCode && (
-              <p className="shop-dev-note">
-                {labels.devCodeHint}: <code>{devCode}</code>
-              </p>
-            )}
-            <input
-              type="text"
-              required
-              value={codeInput}
-              onChange={(e) => setCodeInput(e.target.value)}
-              placeholder={labels.codePlaceholder}
-              className="shop-input"
-              autoComplete="one-time-code"
-            />
-            <div className="shop-card-actions">
-              <button
-                type="button"
-                className="shop-btn shop-btn--ghost"
-                onClick={() => setCodeStep(false)}
-              >
-                {labels.backToEmail}
-              </button>
-              <button type="submit" className="shop-btn shop-btn--primary" disabled={busy}>
-                {busy ? labels.processing : labels.verifyCode}
-              </button>
-            </div>
-          </form>
-        )}
+      <section role="status">
+        <p>{labels.offline}</p>
+        <button onClick={() => hydrate(loadStoredSession())}>
+          {labels.retry}
+        </button>
       </section>
     );
+
+  if (!session?.verified) {
+    return <EmailSignIn labels={labels} onVerified={hydrate} />;
   }
 
   return (
@@ -199,7 +126,11 @@ export default function AccountClient({ labels }: { labels: AccountLabels }) {
           <a href={appBaseUrl()} className="shop-btn shop-btn--primary">
             {labels.openInApp}
           </a>
-          <button type="button" className="shop-btn shop-btn--ghost" onClick={handleSignOut}>
+          <button
+            type="button"
+            className="shop-btn shop-btn--ghost"
+            onClick={handleSignOut}
+          >
             {labels.signOut}
           </button>
         </div>
@@ -218,23 +149,38 @@ export default function AccountClient({ labels }: { labels: AccountLabels }) {
           <div className="shop-grid">
             {library.map((item) => {
               const art =
-                resolveBackendUrl(item.promoImageUrl) ?? resolveBackendUrl(item.coverUrl);
+                resolveBackendUrl(item.promoImageUrl) ??
+                resolveBackendUrl(item.coverUrl);
               return (
                 <article key={item.id} className="shop-card">
                   <div className="shop-card-media">
                     {art && (
-                      <img src={art} alt={item.title} className="shop-card-img" loading="lazy" />
+                      <img
+                        src={art}
+                        alt={item.title}
+                        className="shop-card-img"
+                        loading="lazy"
+                      />
                     )}
                     <div className="shop-card-badges">
-                      <span className="shop-tag">{item.system.toUpperCase()}</span>
+                      <span className="shop-tag">
+                        {item.system.toUpperCase()}
+                      </span>
                     </div>
                   </div>
                   <div className="shop-card-body">
                     <h3 className="shop-card-title">{item.title}</h3>
-                    <p className="shop-card-desc">{item.tagline || item.description}</p>
+                    <p className="shop-card-desc">
+                      {item.tagline || item.description}
+                    </p>
                     <div className="shop-card-footer">
-                      <span className="shop-owned-badge">✓ {labels.ownedBadge}</span>
-                      <a href={appBaseUrl()} className="shop-btn shop-btn--ghost">
+                      <span className="shop-owned-badge">
+                        ✓ {labels.ownedBadge}
+                      </span>
+                      <a
+                        href={appBaseUrl()}
+                        className="shop-btn shop-btn--ghost"
+                      >
                         {labels.openInApp}
                       </a>
                     </div>

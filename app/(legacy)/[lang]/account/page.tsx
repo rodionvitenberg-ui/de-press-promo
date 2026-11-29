@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(lang)) return {};
   const t = getTranslator(lang);
   return {
+    robots: { index: false, follow: true },
     title: t(account.PAGE_TITLE),
     description: t("meta.account.description"),
   };

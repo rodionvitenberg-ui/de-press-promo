@@ -11,19 +11,17 @@ const ROUTES = [
   "/shop/",
   "/meanings/",
   "/about/",
-  "/values/",
-  "/support/",
-  "/contact/",
+  "/meanings/ru/",
+
   "/terms/",
   "/privacy/",
   "/safety/",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const baseEntries: MetadataRoute.Sitemap = ROUTES.map((route) => ({
     url: `${SITE_URL}${route}`,
-    lastModified: now,
+
     changeFrequency:
       route === "/" || route === "/pro/" || route === "/meanings/"
         ? "weekly"
@@ -32,16 +30,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
       route === "/"
         ? 1.0
         : route === "/pro/" || route === "/meanings/"
-        ? 0.9
-        : 0.7,
+          ? 0.9
+          : 0.7,
   }));
 
   const meaningEntries: MetadataRoute.Sitemap = SEO_MEANINGS.map((item) => ({
     url: `${SITE_URL}/meanings/${item.system}/${item.slug}/`,
-    lastModified: now,
+
     changeFrequency: "monthly",
     priority: item.system === "tarot" && item.id < 22 ? 0.8 : 0.7,
   }));
 
-  return [...baseEntries, ...meaningEntries];
+  return [
+    ...baseEntries,
+    ...["tarot", "runes", "lenormand"].flatMap((system) =>
+      ["", "ru/"].map((lang) => ({
+        url: SITE_URL + "/meanings/" + lang + system + "/",
+      })),
+    ),
+    ...meaningEntries.flatMap((e) => [
+      e,
+      { ...e, url: e.url.replace("/meanings/", "/meanings/ru/") },
+    ]),
+  ];
 }

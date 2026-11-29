@@ -18,15 +18,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = join(ROOT, "scripts", "out", "html-baseline");
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3111";
 
-const PAGES = [
-  { name: "home", path: "/" },
-  { name: "about", path: "/about/" },
-  { name: "values", path: "/values/" },
-  { name: "contact", path: "/contact/" },
-  { name: "safety", path: "/safety/" },
-  { name: "privacy", path: "/privacy/" },
-  { name: "support", path: "/support/" },
-];
+const PAGES = ["home", "about", "pro", "shop", "account", "privacy", "safety", "terms"].map(name => ({
+  name, path: name === "home" ? "/" : `/${name}/`,
+}));
 
 mkdirSync(BASE, { recursive: true });
 

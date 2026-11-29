@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
  * loader cover from the first paint. The flag is consumed here — the runtime
  * reads only the html class (runtime/transition.ts).
  */
-const BOOT_STATE_SCRIPT = `(function(){try{if(/\\/safety\\/?$/.test(location.pathname)){sessionStorage.removeItem("dp-nav");return;}if(sessionStorage.getItem("dp-nav")==="1"){sessionStorage.removeItem("dp-nav");document.documentElement.classList.add("dp-nav-in");}else{document.documentElement.classList.add("dp-boot-load");}}catch(e){}})();`;
+const BOOT_STATE_SCRIPT = `(function(){try{if(/\\/(?:safety|account|shop|pro)\\/?$/.test(location.pathname)){sessionStorage.removeItem("dp-nav");return;}if(sessionStorage.getItem("dp-nav")==="1"){sessionStorage.removeItem("dp-nav");document.documentElement.classList.add("dp-nav-in");}else{document.documentElement.classList.add("dp-boot-load");}}catch(e){}})();`;
 
 export function LegacyShell({ children }: { children: ReactNode }) {
   return (

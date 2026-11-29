@@ -1,6 +1,5 @@
 import { type PageContentProps, type PageModule } from "./renderer";
 import {
-  CookieBar,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -24,21 +23,15 @@ function AccountContent({ t, locale, path, href }: PageContentProps) {
 
       <SiteMenuPanel />
 
-      <SiteMenu active="account" t={t} href={href} />
+      <SiteMenu locale={locale} active="account" t={t} href={href} />
 
       <div className="site-container" data-router-wrapper="">
         <main data-router-view="account" role="main">
           <div className="center">
             <header className="shop-header js-in-view">
-              <p className="shop-headline shop-headline--blue appear-fade-up">
-                {t("account.kicker")}
-              </p>
               <h1 className="shop-title appear-fade-up appear-delay--1">
-                {t("account.title")}
+                {t("account.libraryTitle")}
               </h1>
-              <p className="shop-lead appear-fade-up appear-delay--2">
-                {t("account.lead")}
-              </p>
             </header>
 
             <AccountClient
@@ -58,6 +51,8 @@ function AccountContent({ t, locale, path, href }: PageContentProps) {
                 goToShop: t("account.goToShop"),
                 openInApp: t("shop.action.openInApp"),
                 ownedBadge: t("shop.badge.owned"),
+                retry: t("shop.action.retry"),
+                offline: t("shop.state.offline"),
                 loading: t("shop.state.loading"),
                 processing: t("shop.state.processing"),
               }}
@@ -66,7 +61,6 @@ function AccountContent({ t, locale, path, href }: PageContentProps) {
         </main>
       </div>
 
-      <CookieBar t={t} href={href} />
 
       <SiteFooter t={t} href={href} locale={locale} path={path} />
     </div>

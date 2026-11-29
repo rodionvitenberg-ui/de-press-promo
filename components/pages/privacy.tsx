@@ -1,6 +1,5 @@
 import { type PageContentProps, type PageModule } from "./renderer";
 import {
-  CookieBar,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -36,7 +35,7 @@ function PrivacyContent({ t, locale, path, href }: PageContentProps) {
 
       <SiteMenuPanel />
 
-      <SiteMenu active={null} t={t} href={href} />
+      <SiteMenu locale={locale} active={null} t={t} href={href} />
 
       <div className="site-container" data-router-wrapper="">
         <main data-router-view="privacy" role="main">
@@ -63,6 +62,7 @@ function PrivacyContent({ t, locale, path, href }: PageContentProps) {
             ))}
 
             <section className="privacy-section js-in-view">
+              <p>{t("shared.cookie.text")}</p>
               <a href={href("/terms/")} className="privacy-more link link--under">
                 {" "}
                 <span className="link-label">{t("common.terms")}</span>{" "}
@@ -74,7 +74,6 @@ function PrivacyContent({ t, locale, path, href }: PageContentProps) {
         </main>
       </div>
 
-      <CookieBar t={t} href={href} />
 
       <SiteFooter t={t} href={href} locale={locale} path={path} />
     </div>

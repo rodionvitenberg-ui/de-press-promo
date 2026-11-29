@@ -1,6 +1,5 @@
 import { type PageContentProps, type PageModule } from "./renderer";
 import {
-  CookieBar,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -31,7 +30,7 @@ function TermsContent({ t, locale, path, href }: PageContentProps) {
 
       <SiteMenuPanel />
 
-      <SiteMenu active={null} t={t} href={href} />
+      <SiteMenu locale={locale} active={null} t={t} href={href} />
 
       <div className="site-container" data-router-wrapper="">
         <main data-router-view="privacy" role="main">
@@ -60,7 +59,6 @@ function TermsContent({ t, locale, path, href }: PageContentProps) {
         </main>
       </div>
 
-      <CookieBar t={t} href={href} />
 
       <SiteFooter t={t} href={href} locale={locale} path={path} />
     </div>
