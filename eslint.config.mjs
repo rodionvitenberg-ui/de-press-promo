@@ -5,6 +5,13 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      // Intentional per components/runtime/contract.md: navigation uses plain <a>
+      // tags so runtime/transition.ts drives full-page curtain transitions.
+      "@next/next/no-html-link-for-pages": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -12,8 +19,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Vendor/runtime bundles under public/ — not project code.
+    // Vendor/runtime bundles under public/ and gitignored agent docs.
     "public/**",
+    "marketingskills/**",
   ]),
 ]);
 

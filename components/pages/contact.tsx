@@ -139,12 +139,12 @@ function ContactContent({ t, locale, path, href }: PageContentProps) {
                     </a>
                   </li>
                   <li>
-                    <a href={href("/values/")}>
+                    <a href={`${href("/about/")}#values`}>
                       {t("contact.digestTitle")}
                     </a>
                   </li>
                   <li>
-                    <a href={href("/pro/")}>
+                    <a href={`${href("/account/")}#pro`}>
                       {t("shared.menu.pro")}
                     </a>
                   </li>

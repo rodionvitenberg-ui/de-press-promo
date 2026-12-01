@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   appBaseUrl,
@@ -210,9 +209,9 @@ export default function AccountClient({ labels }: { labels: AccountLabels }) {
         {library.length === 0 ? (
           <div className="shop-status">
             <p>{labels.libraryEmpty}</p>
-            <Link href="/shop/" className="shop-btn shop-btn--primary">
+            <a href="/shop/" className="shop-btn shop-btn--primary">
               {labels.goToShop}
-            </Link>
+            </a>
           </div>
         ) : (
           <div className="shop-grid">

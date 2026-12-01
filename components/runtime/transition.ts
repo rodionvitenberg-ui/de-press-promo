@@ -17,9 +17,9 @@ const NAVIGATE_MS = CURTAIN_MS + 50;
 
 const NAV_FLAG = "dp-nav";
 
-/** The only runtime-less page: plain navigation, no curtain, flag dropped. */
+/** Static/binary routes that skip the curtain transition (plain browser navigation). */
 function isStaticRoute(pathname: string): boolean {
-  return /\/safety\/?$/.test(pathname);
+  return /\/safety\/?$/.test(pathname) || /^\/downloads\//.test(pathname);
 }
 
 /** Intercept internal navigations: cover the screen, then leave the page. */

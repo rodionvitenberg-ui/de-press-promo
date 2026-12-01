@@ -34,7 +34,7 @@ export function SiteHeader({ t, href }: SharedProps) {
         </a>
       </div>
 
-      <a href={href("/pro/")} className="site-header-posts">
+      <a href={`${href("/account/")}#pro`} className="site-header-posts">
         {" "}
         <span className="svg svg-caret-left">
           <svg width="6" height="11">
@@ -53,12 +53,54 @@ export function SiteHeader({ t, href }: SharedProps) {
         {tx(t, " shared.header.toApp")}
       </a>
 
-      <button type="button" className="site-header-button" title={t("shared.menu.open")}>
-        <span className="u-visually-hidden">{t("shared.menu.open")}</span>{" "}
-        <span className="button-bar button-bar--1" />{" "}
-        <span className="button-bar button-bar--2" />{" "}
-        <span className="button-bar button-bar--3" />
-      </button>
+      <div className="site-header-controls">
+        <button type="button" className="site-header-button" title={t("shared.menu.open")}>
+          <span className="u-visually-hidden">{t("shared.menu.open")}</span>{" "}
+          <span className="button-bar button-bar--1" />{" "}
+          <span className="button-bar button-bar--2" />{" "}
+          <span className="button-bar button-bar--3" />
+        </button>
+
+        <button
+          type="button"
+          className="site-header-theme"
+          data-theme-toggle=""
+          data-label-twilight={t("shared.theme.twilight")}
+          data-label-moonlit={t("shared.theme.moonlit")}
+          title={t("shared.theme.toggle")}
+          aria-label={t("shared.theme.toggle")}
+          aria-pressed="false"
+        >
+          <svg
+            className="tt-theme-icon--twilight"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg
+            className="tt-theme-icon--moonlit"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 2v3" />
+            <path d="M9 5h6l1 3H8l1-3z" />
+            <rect x="7" y="8" width="10" height="10" rx="4" />
+            <path d="M12 11v4" />
+            <path d="M9 21h6" />
+          </svg>
+        </button>
+      </div>
     </div>
   );
 }
@@ -69,10 +111,12 @@ export function SiteLoader() {
       <div className="site-loader-content">
         <span className="site-loader-sprite" />
         <div className="site-loader-progress">
-          <svg>
-            <circle r="65" cx="68" cy="68" className="site-loader-stroke" />
-            <circle r="65" cx="68" cy="68" className="site-loader-percent" />
-          </svg>
+          <canvas
+            className="site-loader-canvas"
+            width={212}
+            height={212}
+            aria-hidden="true"
+          />
         </div>
       </div>
     </div>
@@ -116,13 +160,11 @@ export function SiteMenuPanel() {
 
 const MENU_ITEMS = [
   { key: "home", bare: "/", label: "shared.menu.home" },
-  { key: "pro", bare: "/pro/", label: "shared.menu.pro" },
-  { key: "shop", bare: "/shop/", label: "shared.menu.shop" },
-  { key: "account", bare: "/account/", label: "shared.menu.account" },
   { key: "about", bare: "/about/", label: "shared.menu.about" },
-  { key: "values", bare: "/values/", label: "shared.menu.values" },
+  { key: "account", bare: "/account/", label: "shared.menu.account" },
+  { key: "almanac", bare: "/meanings/", label: "shared.menu.almanac" },
+  { key: "shop", bare: "/shop/", label: "shared.menu.shop" },
   { key: "contact", bare: "/contact/", label: "shared.menu.contact" },
-  { key: "support", bare: "/support/", label: "shared.menu.support" },
 ];
 
 export const MENU_SOCIALS = [
@@ -254,16 +296,19 @@ export function SiteFooter({
 
           <div className="site-footer-right">
             <p className="site-footer-newsletter appear-fade-up appear-delay--4">
+              <a href={href("/meanings/")}>
+                {tx(t, "shared.menu.almanac")}
+              </a>{" | "}
               <a href={href("/terms/")}>
                 {tx(t, "common.terms")}
               </a>{" | "}
               <a href={href("/privacy/")}>
                 {tx(t, "common.privacy")}
               </a>{" | "}
-              <a href={href("/pro/")}>
+              <a href={`${href("/account/")}#pro`}>
                 {tx(t, "shared.menu.pro")}
               </a>{" | "}
-              <a href={href("/support/")}>
+              <a href={`${href("/account/")}#support`}>
                 {tx(t, "common.support")}
               </a>
             </p>

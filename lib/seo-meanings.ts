@@ -758,7 +758,7 @@ export const SEO_MEANINGS: readonly SeoMeaningEntry[] = [
     "shadowRu": "Задержка, скованная энергия или искра, погасшая прежде, чем разгорелась.",
     "extraTitleEn": "Reflective Socratic Question",
     "extraTitleRu": "Вопрос для рефлексии",
-    "extraEn": "Which idea are you holding at armu2019s length because it would demand you?",
+    "extraEn": "Which idea are you holding at arm’s length because it would demand you?",
     "extraRu": "Какую идею вы держите на расстоянии, потому что боитесь того, чего она от вас потребует?",
     "combinationsEn": [],
     "combinationsRu": [],

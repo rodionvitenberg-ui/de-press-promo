@@ -16,6 +16,7 @@ import {
   startNavExit,
 } from "./transition";
 import { initSupportCopy } from "./support-copy";
+import { initTheme } from "./theme";
 import { initTyped } from "./typed";
 import { PAGE_STATES, type PageSlug } from "./types";
 import type { IslandProfile } from "./island";
@@ -138,6 +139,7 @@ export async function bootRuntime(options: BootOptions): Promise<RuntimeHandle> 
   // DOM modules — legacy `initModules` boots them before the loader chain.
   // The island arrives later (the own runtime has no singleton), so the menu
   // holds an accessor; a null island (mobile) skips scene calls.
+  cleanups.push(initTheme());
   const menu = initMenu(() => islandRef.current);
   cleanups.push(menu.destroy);
   cleanups.push(initHeader(menu.isOpen));
@@ -145,7 +147,7 @@ export async function bootRuntime(options: BootOptions): Promise<RuntimeHandle> 
   cleanups.push(initTransitions());
 
   if (slug === "contact" || slug === "not-found") cleanups.push(initTyped());
-  if (slug === "support") cleanups.push(initSupportCopy());
+  if (slug === "support" || slug === "account") cleanups.push(initSupportCopy());
 
   await loader.completed;
 

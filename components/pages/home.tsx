@@ -175,7 +175,8 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
                     <span className="link-line--anim" />{" "}
                   </a>
                   <ul>
-                    <li><a href={href("/pro/")}>{t("home.hero.proLink")}</a></li>
+                    <li><a href={`${href("/account/")}#pro`}>{t("home.hero.proLink")}</a></li>
+                    <li><a href={href("/meanings/")}>{t("shared.menu.almanac")}</a></li>
                     <li><a href={apkDownloadUrl()}>{t("home.hero.apkLink")}</a></li>
                     <li><a href={`mailto:${contactEmail()}`}>{t("E-mail")}</a></li>
                   </ul>
@@ -233,7 +234,7 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
                     </p>
                   </div>
 
-                  <a href={href("/values/")} className="home-about-link link link--under" title={t("home.about.link")}>
+                  <a href={`${href("/about/")}#values`} className="home-about-link link link--under" title={t("home.about.link")}>
                     {" "}
                     <span className="link-label">{t("shared.menu.values")}</span>{" "}
                     <span className="link-line" />{" "}

@@ -47,3 +47,6 @@ next-env.d.ts
 /marketingskills
 /TASK_STATE.json
 /SERVER_MAP.md
+
+# downloadable APK binaries (synced during deploy, never committed)
+/public/downloads/*.apk

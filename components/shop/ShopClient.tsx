@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   acquireFreeProduct,
@@ -362,9 +361,9 @@ export default function ShopClient({ labels }: { labels: ShopLabels }) {
         <div className="shop-account-bar">
           {session?.verified ? (
             <>
-              <Link href="/account/" className="shop-account-email">
+              <a href="/account/" className="shop-account-email">
                 {session.email ?? labels.accountLink}
-              </Link>
+              </a>
               <button
                 type="button"
                 className="shop-btn shop-btn--ghost"

@@ -13,8 +13,10 @@ import {
 import type { Translator } from "@/i18n/core";
 
 /**
- * About — originalized JSX page (was components/legacy/markups/about.ts;
- * the legacy snapshot was deleted in A3 — git history keeps it).
+ * About — consolidated ABOUT + VALUES page.
+ * Preserves the promo site's editorial pacing, .about-* and .values-* styling,
+ * 3D island (ABOUT_STATE), and .js-in-view reveals without spreading thin across
+ * two separate pages. Legacy /values/ 308-redirects to /about/#values.
  */
 
 const PRODUCTS: string[] = [
@@ -27,15 +29,82 @@ const PRODUCTS: string[] = [
   "about.products.helper",
 ];
 
-function CaretLink({ bare, label, href, t, className }: {
+type PrincipleItem = {
+  n: number;
+  title: string[];
+  text: string[];
+};
+
+const PRINCIPLES: PrincipleItem[] = [
+  {
+    n: 1,
+    title: ["values.p1.title1", "values.p1.title2", "values.p1.title3"],
+    text: ["values.p1.text"],
+  },
+  {
+    n: 2,
+    title: ["values.p2.title1", "values.p2.title2", "values.p2.title3"],
+    text: ["values.p2.text"],
+  },
+  {
+    n: 3,
+    title: ["values.p3.title1", "values.p3.title2", "values.p3.title3"],
+    text: ["values.p3.text"],
+  },
+  {
+    n: 4,
+    title: ["values.p4.title1", "values.p4.title2"],
+    text: ["values.p4.text"],
+  },
+  {
+    n: 5,
+    title: ["values.p5.title1", "values.p5.title2"],
+    text: ["values.p5.text"],
+  },
+  {
+    n: 6,
+    title: ["values.p6.title1", "values.p6.title2", "values.p6.title3"],
+    text: ["values.p6.text"],
+  },
+  {
+    n: 7,
+    title: ["values.p7.title1", "values.p7.title2"],
+    text: ["values.p7.text"],
+  },
+  {
+    n: 8,
+    title: ["values.p8.title1", "values.p8.title2"],
+    text: ["values.p8.text"],
+  },
+  {
+    n: 9,
+    title: ["values.p9.title1", "values.p9.title2"],
+    text: ["values.p9.text1", "values.p9.text2"],
+  },
+  {
+    n: 10,
+    title: ["values.hear.title1", "values.hear.title2"],
+    text: ["values.hear.text"],
+  },
+];
+
+function CaretLink({
+  bare,
+  label,
+  href,
+  t,
+  className,
+}: {
   bare: string;
   label: string;
   href: (bare: string) => string;
   t: Translator;
   className: string;
 }) {
+  const [pathPart, hashPart] = bare.split("#");
+  const resolved = hashPart ? `${href(pathPart)}#${hashPart}` : href(pathPart);
   return (
-    <a href={href(bare)} className={className}>
+    <a href={resolved} className={className}>
       {" "}
       <span className="link--caret-text">{t(label)}</span>{" "}
       <CaretRight />{" "}
@@ -100,7 +169,7 @@ function AboutContent({ t, locale, path, href }: PageContentProps) {
                   </li>
                 ))}
               </ul>
-              <CaretLink bare="/" label="common.watchHowItWorks" href={href} t={t} className="link link--caret js-in-view" />
+              <CaretLink bare="/meanings/" label="shared.menu.almanac" href={href} t={t} className="link link--caret js-in-view" />
             </div>
 
             <header className="about-header about-header--2 js-in-view">
@@ -121,33 +190,72 @@ function AboutContent({ t, locale, path, href }: PageContentProps) {
               <p className="about-tagline appear-fade-up appear-delay--2">{t("about.goal")}</p>
             </div>
 
-            <div className="about-item about-item--5 js-in-view">
-              <h2 className="about-title about-title--small appear-fade-up">{t("about.detailsTitle")}</h2>
-              <div className="about-text typeset appear-fade-up appear-delay--2">
-                <p>
-                  {t("about.detailsQuote")}
-                  <br />
-                  {t("about.detailsText")}
-                </p>
-              </div>
-            </div>
-
             <div className="about-item about-item--6 js-in-view appear-fade-up">
               <h2 className="about-title about-title--small appear-fade-up">{t("about.howTitle")}</h2>
               <div className="about-text typeset appear-fade-up appear-delay--2">
                 <p>{t("about.howText1")}</p>
                 <p>{t("about.howText2")}</p>
-              </div>
-            </div>
-
-            <div className="about-item about-item--7 js-in-view appear-fade-up">
-              <div className="about-text typeset">
                 <p>{t("about.howText3")}</p>
-                <p>{t("about.howText4")}</p>
+              </div>
+            </div>
+
+            <section id="values" className="about-values js-in-view">
+              <header className="about-values-header">
+                <p className="about-headline about-headline--blue appear-fade-up">
+                  {t("values.believe")}
+                </p>
+                <h2 className="about-values-title appear-fade-up appear-delay--1">
+                  {t("shared.menu.values")}
+                </h2>
+                <p className="about-values-lead appear-fade-up appear-delay--2">
+                  {t("values.intro")}
+                </p>
+              </header>
+
+              <div className="about-values-grid">
+                {PRINCIPLES.map((item) => {
+                  const titleParts = item.title
+                    .map((seg) => t(seg).trim())
+                    .filter(Boolean);
+                  const textParts = item.text
+                    .map((seg) => t(seg).trim())
+                    .filter(Boolean);
+                  return (
+                    <article
+                      key={item.n}
+                      className="about-value-card appear-fade-up"
+                    >
+                      <p className="about-value-index">
+                        {String(item.n).padStart(2, "0")} /
+                      </p>
+                      <h3 className="about-value-title">
+                        {titleParts.join(" ")}
+                      </h3>
+                      <p className="about-value-text">
+                        {textParts.join(" ")}
+                      </p>
+                    </article>
+                  );
+                })}
               </div>
 
-              <CaretLink bare="/values/" label="about.morePrinciples" href={href} t={t} className="link link--caret" />
-            </div>
+              <div className="about-values-cta">
+                <CaretLink
+                  bare="/account/#pro"
+                  label="shared.menu.pro"
+                  href={href}
+                  t={t}
+                  className="link link--caret"
+                />
+                <CaretLink
+                  bare="/account/#support"
+                  label="values.helpLink"
+                  href={href}
+                  t={t}
+                  className="link link--caret"
+                />
+              </div>
+            </section>
           </div>
         </main>
       </div>
@@ -168,4 +276,3 @@ export default {
   PAGE_TITLE,
   Content: AboutContent,
 } satisfies PageModule;
-

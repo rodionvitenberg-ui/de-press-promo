@@ -16,20 +16,44 @@ import {
 } from "./shop-api";
 
 export type ProCheckoutLabels = {
+  manifesto: string;
+  evolvingNote: string;
   earlyBadge: string;
   slotsRemaining: string;
+  starterTitle: string;
+  starterPeriod: string;
+  starterBadge: string;
   monthlyTitle: string;
   monthlyPeriod: string;
   monthlyBadge: string;
   annualTitle: string;
   annualPeriod: string;
   annualBadge: string;
+  tierFree: string;
+  tierStarter: string;
+  tierPro: string;
+  matrixFeature: string;
+  matrixCore: string;
+  matrixCoreVal: string;
+  matrixSpreads: string;
+  matrixSpreadsFree: string;
+  matrixSpreadsAll: string;
+  matrixCustomSpreads: string;
+  matrixSynastry: string;
+  matrixNatal: string;
+  matrixUnlimited: string;
+  matrixReadings: string;
+  matrixInsights: string;
+  matrixVoice: string;
+  matrixIncluded: string;
+  matrixLocked: string;
   emailLabel: string;
   emailPlaceholder: string;
   emailHelp: string;
   assetLabel: string;
   assetUsdc: string;
   assetSol: string;
+  paymentMethodLabel: string;
   startCheckout: string;
   processing: string;
   stepSendTitle: string;
@@ -60,15 +84,21 @@ export type ProCheckoutLabels = {
 const PENDING_ORDER_KEY = "tarot_tree_pending_pro_order_v1";
 const STATIC_QR_WALLET = "7oF9eiHf9vYAeEPyQsVoMYhvoq4tt7cuLM2yMXt9yWpu";
 
+/**
+ * Fallback offer synced 1:1 with live backend SSOT (`backend/config/settings.py`):
+ *   - early_monthly (Starter Pack): $4.44 / mo (444)
+ *   - monthly       (PRO Monthly):  $7.77 / mo (777)
+ *   - annual        (PRO Annual):   $44.40 / yr (4440)
+ * Live values are hydrated dynamically from `GET /api/v1/payments/pro/offer/`.
+ */
 const DEFAULT_OFFER: ProOffer = {
   earlySupporterTotal: 100,
   earlySupporterTaken: 0,
   earlySupporterRemaining: 100,
   earlyMonthlyMinor: 444,
   standardMonthlyMinor: 777,
-  annualMinor: 4444,
+  annualMinor: 4440,
   standardAnnualMinor: 7777,
-  lifetimeMinor: 5999,
   currency: "USD",
   solanaWallet: STATIC_QR_WALLET,
   usdcMint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
@@ -118,13 +148,14 @@ function buildSolanaPayUri(order: ProOrderOutput, usdcMint: string): string {
   return `solana:${order.destinationWallet}?${params.toString()}`;
 }
 
+type PlanId = "early_monthly" | "monthly" | "annual";
 type PaymentRail = "creem" | "paddle" | "lava" | "solana";
 
 function railLabel(rail: PaymentRail, isRu: boolean): string {
   switch (rail) {
     case "creem":
     case "paddle":
-      return isRu ? "Карта / Apple Pay / Google Pay" : "Card · Apple Pay · Google Pay";
+      return isRu ? "Карта · Apple Pay · Google Pay" : "Card · Apple Pay · Google Pay";
     case "lava":
       return isRu ? "Карты мира · МИР / СБП (Lava.top)" : "Card / CIS (Lava.top)";
     case "solana":
@@ -140,7 +171,7 @@ export default function ProCheckoutClient({
   locale: string;
 }) {
   const [offer, setOffer] = useState<ProOffer>(DEFAULT_OFFER);
-  const [plan, setPlan] = useState<"early_monthly" | "annual" | "lifetime">("early_monthly");
+  const [plan, setPlan] = useState<PlanId>("early_monthly");
   const [rail, setRail] = useState<PaymentRail>("solana");
   const [asset, setAsset] = useState<"USDC" | "SOL">("USDC");
   const [email, setEmail] = useState("");
@@ -151,32 +182,35 @@ export default function ProCheckoutClient({
   const [error, setError] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [returnHref, setReturnHref] = useState<string>(appBaseUrl());
-  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const isRu = locale.toLowerCase().startsWith("ru");
   const fiatProviders = offer.fiatProviders ?? [];
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const qEmail = params.get("email")?.trim();
-    const qPlan = params.get("plan")?.trim();
-    const qReturn = safeReturnUrl(params.get("return"));
-    const paidOrderId = params.get("paid_order")?.trim();
-    if (qReturn) setReturnHref(qReturn);
-    if (qPlan === "annual") setPlan("annual");
-    if (qPlan === "lifetime") setPlan("lifetime");
-    if (qEmail) {
-      setEmail(qEmail);
-    } else {
-      const saved = loadStoredSession();
-      if (saved?.email) setEmail(saved.email);
-    }
-
-    // If returning from hosted fiat checkout (Creem / Paddle / Lava.top), poll order status.
     let cancelled = false;
-    if (paidOrderId) {
-      setPollingPaidOrder(true);
-      (async () => {
+
+    const hydrate = async () => {
+      const params = new URLSearchParams(window.location.search);
+      const qEmail = params.get("email")?.trim();
+      const qPlan = params.get("plan")?.trim();
+      const qReturn = safeReturnUrl(params.get("return"));
+      const paidOrderId = params.get("paid_order")?.trim();
+
+      if (qReturn) setReturnHref(qReturn);
+      if (qPlan === "annual") setPlan("annual");
+      else if (qPlan === "monthly") setPlan("monthly");
+      else if (qPlan === "early_monthly") setPlan("early_monthly");
+
+      if (qEmail) {
+        setEmail(qEmail);
+      } else {
+        const saved = loadStoredSession();
+        if (saved?.email) setEmail(saved.email);
+      }
+
+      if (paidOrderId) {
+        setPollingPaidOrder(true);
         for (let attempt = 0; attempt < 6 && !cancelled; attempt++) {
           try {
             const fetched = await fetchProOrder(paidOrderId);
@@ -192,35 +226,42 @@ export default function ProCheckoutClient({
           await new Promise((r) => setTimeout(r, 2000));
         }
         if (!cancelled) setPollingPaidOrder(false);
-      })();
-    } else {
-      // Restore an active pending Solana order if mobile browser reloaded the tab during Phantom switch.
-      try {
-        const raw = window.sessionStorage.getItem(PENDING_ORDER_KEY);
-        if (raw) {
-          const restored = JSON.parse(raw) as ProOrderOutput;
-          if (
-            restored?.id &&
-            restored.provider === "solana" &&
-            restored.status !== "paid" &&
-            Date.parse(restored.expiresAt) > Date.now()
-          ) {
-            setOrder(restored);
-            if (restored.email && !qEmail) setEmail(restored.email);
-          } else {
-            window.sessionStorage.removeItem(PENDING_ORDER_KEY);
+      } else {
+        try {
+          const raw = window.sessionStorage.getItem(PENDING_ORDER_KEY);
+          if (raw) {
+            const restored = JSON.parse(raw) as ProOrderOutput;
+            if (
+              restored?.id &&
+              restored.provider === "solana" &&
+              restored.status !== "paid" &&
+              Date.parse(restored.expiresAt) > Date.now()
+            ) {
+              setOrder(restored);
+              if (restored.email && !qEmail) setEmail(restored.email);
+            } else {
+              window.sessionStorage.removeItem(PENDING_ORDER_KEY);
+            }
           }
+        } catch {
+          // Ignore storage errors.
         }
-      } catch {
-        // Ignore storage errors.
       }
-    }
+    };
+
+    void Promise.resolve().then(() => {
+      if (!cancelled) void hydrate();
+    });
 
     fetchProOffer()
       .then((nextOffer) => {
         if (cancelled) return;
         setOffer(nextOffer);
-        if (nextOffer.fiatEnabled && nextOffer.fiatProviders && nextOffer.fiatProviders.length > 0) {
+        if (
+          nextOffer.fiatEnabled &&
+          nextOffer.fiatProviders &&
+          nextOffer.fiatProviders.length > 0
+        ) {
           setRail(nextOffer.fiatProviders[0]);
         }
       })
@@ -234,18 +275,15 @@ export default function ProCheckoutClient({
   }, []);
 
   useEffect(() => {
-    if (!order || order.status === "paid") {
-      setSecondsLeft(null);
-      return;
-    }
-    const tick = () => {
-      const diff = Math.max(0, Math.floor((Date.parse(order.expiresAt) - Date.now()) / 1000));
-      setSecondsLeft(diff);
-    };
-    tick();
-    const timer = window.setInterval(tick, 1000);
+    if (!order || order.status === "paid") return;
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [order]);
+
+  const secondsLeft =
+    order && order.status !== "paid"
+      ? Math.max(0, Math.floor((Date.parse(order.expiresAt) - nowMs) / 1000))
+      : null;
 
   function persistOrder(next: ProOrderOutput | null) {
     setOrder(next);
@@ -261,8 +299,9 @@ export default function ProCheckoutClient({
   }
 
   const hasEarlySlots = offer.earlySupporterRemaining > 0;
-  const activeMonthlyMinor = hasEarlySlots ? offer.earlyMonthlyMinor : offer.standardMonthlyMinor;
-  const activeAnnualMinor = hasEarlySlots ? offer.annualMinor : offer.standardAnnualMinor;
+  const starterMinor = offer.earlyMonthlyMinor ?? 444;
+  const proMonthlyMinor = offer.standardMonthlyMinor ?? 777;
+  const proAnnualMinor = offer.annualMinor ?? 4440;
 
   const slotsText = labels.slotsRemaining
     .replace("{remaining}", String(offer.earlySupporterRemaining))
@@ -277,19 +316,11 @@ export default function ProCheckoutClient({
     }
     setBusy(true);
     setError(null);
-    const selectedPlan =
-      plan === "lifetime"
-        ? "lifetime"
-        : plan === "annual"
-          ? "annual"
-          : hasEarlySlots
-            ? "early_monthly"
-            : "monthly";
     try {
       if (rail !== "solana") {
         const created = await createProFiatOrder({
           email: clean,
-          plan: selectedPlan,
+          plan,
           provider: rail,
           locale,
         });
@@ -297,11 +328,15 @@ export default function ProCheckoutClient({
           window.location.assign(created.checkoutUrl);
           return;
         }
-        throw new Error(isRu ? "Не удалось открыть платёжную страницу." : "Could not open checkout page.");
+        throw new Error(
+          isRu
+            ? "Не удалось открыть платёжную страницу."
+            : "Could not open checkout page.",
+        );
       }
       const created = await createProOrder({
         email: clean,
-        plan: selectedPlan,
+        plan,
         asset,
         locale,
       });
@@ -324,7 +359,10 @@ export default function ProCheckoutClient({
     setBusy(true);
     setError(null);
     try {
-      const confirmed = await verifyProSolana({ orderId: order.id, txSignature: sig });
+      const confirmed = await verifyProSolana({
+        orderId: order.id,
+        txSignature: sig,
+      });
       persistOrder(confirmed);
       fetchProOffer().then(setOffer).catch(() => {});
     } catch (err) {
@@ -338,7 +376,10 @@ export default function ProCheckoutClient({
     try {
       await navigator.clipboard.writeText(value);
       setCopiedField(field);
-      setTimeout(() => setCopiedField((prev) => (prev === field ? null : prev)), 2000);
+      setTimeout(
+        () => setCopiedField((prev) => (prev === field ? null : prev)),
+        2000,
+      );
     } catch {
       // Clipboard blocked in insecure context.
     }
@@ -350,8 +391,63 @@ export default function ProCheckoutClient({
       ? `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:${String(secondsLeft % 60).padStart(2, "0")}`
       : null;
 
+  const matrixRows = [
+    {
+      feature: labels.matrixCore,
+      free: labels.matrixCoreVal,
+      starter: labels.matrixCoreVal,
+      pro: labels.matrixCoreVal,
+    },
+    {
+      feature: labels.matrixSpreads,
+      free: labels.matrixSpreadsFree,
+      starter: labels.matrixSpreadsAll,
+      pro: labels.matrixSpreadsAll,
+    },
+    {
+      feature: labels.matrixReadings,
+      free: "2 / d",
+      starter: "7 / d",
+      pro: "50 / d",
+    },
+    {
+      feature: labels.matrixInsights,
+      free: "5 / d",
+      starter: labels.matrixUnlimited,
+      pro: labels.matrixUnlimited,
+    },
+    {
+      feature: labels.matrixVoice,
+      free: labels.matrixLocked,
+      starter: labels.matrixIncluded,
+      pro: labels.matrixIncluded,
+    },
+    {
+      feature: labels.matrixCustomSpreads,
+      free: labels.matrixLocked,
+      starter: labels.matrixLocked,
+      pro: labels.matrixIncluded,
+    },
+    {
+      feature: labels.matrixSynastry,
+      free: labels.matrixLocked,
+      starter: labels.matrixLocked,
+      pro: labels.matrixIncluded,
+    },
+    {
+      feature: labels.matrixNatal,
+      free: "2",
+      starter: "2",
+      pro: labels.matrixUnlimited,
+    },
+  ];
+
   return (
     <div className="pro-checkout">
+      <div className="pro-manifesto-banner">
+        <p>{labels.manifesto}</p>
+      </div>
+
       {hasEarlySlots ? (
         <div className="pro-early-banner">
           <span className="pro-early-pill">{labels.earlyBadge}</span>
@@ -359,11 +455,34 @@ export default function ProCheckoutClient({
         </div>
       ) : null}
 
+      <div className="pro-matrix-wrap">
+        <table className="pro-matrix">
+          <thead>
+            <tr>
+              <th>{labels.matrixFeature}</th>
+              <th>{labels.tierFree}</th>
+              <th>{labels.tierStarter}</th>
+              <th className="is-highlight">{labels.tierPro}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {matrixRows.map((row) => (
+              <tr key={row.feature}>
+                <td>{row.feature}</td>
+                <td>{row.free}</td>
+                <td>{row.starter}</td>
+                <td className="is-highlight">{row.pro}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       {pollingPaidOrder ? (
         <section className="pro-card">
-          <h2 className="pro-card-title">
+          <h3 className="pro-card-title">
             {isRu ? "Подтверждаем вашу оплату…" : "Confirming your payment…"}
-          </h2>
+          </h3>
           <p className="pro-meta-line">
             {isRu
               ? "Обычно это занимает 2–5 секунд. Не закрывайте страницу."
@@ -372,7 +491,7 @@ export default function ProCheckoutClient({
         </section>
       ) : paid && order.receipt ? (
         <section className="pro-card pro-card--success">
-          <h2 className="pro-card-title">{labels.successTitle}</h2>
+          <h3 className="pro-card-title">{labels.successTitle}</h3>
           <p className="pro-meta-line">
             <strong>{labels.receiptLabel}:</strong>{" "}
             <code className="pro-code">{order.receipt.receiptNumber}</code>{" "}
@@ -381,7 +500,11 @@ export default function ProCheckoutClient({
               className="shop-filter-pill"
               onClick={() => copyValue("receipt", order.receipt!.receiptNumber)}
             >
-              {copiedField === "receipt" ? labels.copiedWallet : isRu ? "Копировать чек" : "Copy receipt"}
+              {copiedField === "receipt"
+                ? labels.copiedWallet
+                : isRu
+                  ? "Копировать чек"
+                  : "Copy receipt"}
             </button>
           </p>
           {order.receipt.earlySupporterSlot ? (
@@ -398,11 +521,16 @@ export default function ProCheckoutClient({
                 : "Please save your receipt number above (you will need it if you have not created an app account yet)."}
           </p>
           <div className="pro-howto">
-            <h3>{labels.howtoTitle}</h3>
+            <h4>{labels.howtoTitle}</h4>
             <p>{labels.howtoSteps}</p>
           </div>
           <div className="pro-actions">
-            <a href={returnHref} target="_blank" rel="noopener noreferrer" className="shop-filter-pill is-active">
+            <a
+              href={returnHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shop-filter-pill is-active"
+            >
               {labels.openWebApp}
             </a>
             <a href={apkDownloadUrl()} className="shop-filter-pill">
@@ -412,26 +540,31 @@ export default function ProCheckoutClient({
         </section>
       ) : !order ? (
         <form className="pro-card" onSubmit={handleStartOrder}>
-          <ul className="pro-benefits-list">
-            <li>{isRu ? "Безлимитный диалог с AI-Оракулом и разбор раскладов" : "Unlimited AI Oracle dialogue & deep spread synthesis"}</li>
-            <li>{isRu ? "Безлимитное сканирование физических раскладов камерой" : "Unlimited physical card & spread camera scans"}</li>
-            <li>{isRu ? "Безлимитные натальные профили и Синастрия (совместимость)" : "Unlimited natal profiles & Synastry compatibility"}</li>
-            <li>{isRu ? "Мгновенная активация по Email + официальный чек on-chain" : "Instant Email unlock + verifiable on-chain receipt"}</li>
-          </ul>
-
           <div className="pro-plans">
             <button
               type="button"
               className={`pro-plan-tile ${plan === "early_monthly" ? "is-selected" : ""}`}
               onClick={() => setPlan("early_monthly")}
             >
-              {hasEarlySlots ? <span className="pro-plan-badge">{labels.monthlyBadge}</span> : null}
+              {hasEarlySlots ? (
+                <span className="pro-plan-badge">{labels.starterBadge}</span>
+              ) : null}
+              <span className="pro-plan-name">{labels.starterTitle}</span>
+              <span className="pro-plan-prices">
+                <strong>{formatUsdMinor(starterMinor)}</strong>
+                <em>{labels.starterPeriod}</em>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`pro-plan-tile ${plan === "monthly" ? "is-selected" : ""}`}
+              onClick={() => setPlan("monthly")}
+            >
+              <span className="pro-plan-badge">{labels.monthlyBadge}</span>
               <span className="pro-plan-name">{labels.monthlyTitle}</span>
               <span className="pro-plan-prices">
-                <strong>{formatUsdMinor(activeMonthlyMinor)}</strong>
-                {hasEarlySlots && offer.standardMonthlyMinor > activeMonthlyMinor ? (
-                  <del>{formatUsdMinor(offer.standardMonthlyMinor)}</del>
-                ) : null}
+                <strong>{formatUsdMinor(proMonthlyMinor)}</strong>
                 <em>{labels.monthlyPeriod}</em>
               </span>
             </button>
@@ -444,27 +577,13 @@ export default function ProCheckoutClient({
               <span className="pro-plan-badge">{labels.annualBadge}</span>
               <span className="pro-plan-name">{labels.annualTitle}</span>
               <span className="pro-plan-prices">
-                <strong>{formatUsdMinor(activeAnnualMinor)}</strong>
-                {hasEarlySlots && offer.standardAnnualMinor > activeAnnualMinor ? (
-                  <del>{formatUsdMinor(offer.standardAnnualMinor)}</del>
-                ) : null}
+                <strong>{formatUsdMinor(proAnnualMinor)}</strong>
                 <em>{labels.annualPeriod}</em>
               </span>
             </button>
-
-            <button
-              type="button"
-              className={`pro-plan-tile ${plan === "lifetime" ? "is-selected" : ""}`}
-              onClick={() => setPlan("lifetime")}
-            >
-              <span className="pro-plan-badge">{isRu ? "НАВСЕГДА" : "FOREVER"}</span>
-              <span className="pro-plan-name">{isRu ? "Вечный PRO" : "Lifetime PRO"}</span>
-              <span className="pro-plan-prices">
-                <strong>{formatUsdMinor(offer.lifetimeMinor ?? 5999)}</strong>
-                <em>{isRu ? "один раз навсегда" : "one-time forever"}</em>
-              </span>
-            </button>
           </div>
+
+          <p className="pro-evolving-note">{labels.evolvingNote}</p>
 
           <label className="pro-field">
             <span>{labels.emailLabel}</span>
@@ -482,7 +601,7 @@ export default function ProCheckoutClient({
           {fiatProviders.length > 0 ? (
             <div className="pro-asset-row">
               <span className="pro-field-label">
-                {isRu ? "Способ оплаты" : "Payment method"}
+                {labels.paymentMethodLabel}
               </span>
               <div className="shop-filters">
                 {fiatProviders.map((provider) => (
@@ -535,16 +654,18 @@ export default function ProCheckoutClient({
           </button>
 
           <div className="pro-howto">
-            <h3>{labels.howtoTitle}</h3>
+            <h4>{labels.howtoTitle}</h4>
             <p>{labels.howtoSteps}</p>
           </div>
         </form>
       ) : (
         <form className="pro-card" onSubmit={handleVerifyTx}>
-          <h2 className="pro-card-title">
+          <h3 className="pro-card-title">
             {labels.stepSendTitle}
-            {countdownText ? <span className="pro-timer"> · {countdownText}</span> : null}
-          </h2>
+            {countdownText ? (
+              <span className="pro-timer"> · {countdownText}</span>
+            ) : null}
+          </h3>
           <div className="pro-solana-box">
             {order.destinationWallet === STATIC_QR_WALLET ? (
               <img
@@ -572,28 +693,42 @@ export default function ProCheckoutClient({
                   href={buildSolanaPayUri(order, offer.usdcMint)}
                   className="shop-filter-pill is-active"
                 >
-                  {isRu ? "Открыть в Phantom / Solflare" : "Open in Phantom / Solflare"}
+                  {isRu
+                    ? "Открыть в Phantom / Solflare"
+                    : "Open in Phantom / Solflare"}
                 </a>
                 <button
                   type="button"
                   className="shop-filter-pill"
                   onClick={() => copyValue("wallet", order.destinationWallet)}
                 >
-                  {copiedField === "wallet" ? labels.copiedWallet : labels.copyWallet}
+                  {copiedField === "wallet"
+                    ? labels.copiedWallet
+                    : labels.copyWallet}
                 </button>
                 <button
                   type="button"
                   className="shop-filter-pill"
-                  onClick={() => copyValue("amount", exactTransferAmount(order))}
+                  onClick={() =>
+                    copyValue("amount", exactTransferAmount(order))
+                  }
                 >
-                  {copiedField === "amount" ? labels.copiedWallet : isRu ? "Копировать сумму" : "Copy amount"}
+                  {copiedField === "amount"
+                    ? labels.copiedWallet
+                    : isRu
+                      ? "Копировать сумму"
+                      : "Copy amount"}
                 </button>
                 <button
                   type="button"
                   className="shop-filter-pill"
                   onClick={() => copyValue("memo", order.referenceMemo)}
                 >
-                  {copiedField === "memo" ? labels.copiedWallet : isRu ? "Копировать Memo" : "Copy memo"}
+                  {copiedField === "memo"
+                    ? labels.copiedWallet
+                    : isRu
+                      ? "Копировать Memo"
+                      : "Copy memo"}
                 </button>
               </div>
             </div>
@@ -606,11 +741,7 @@ export default function ProCheckoutClient({
               required
               value={txSignature}
               onChange={(e) => setTxSignature(e.target.value)}
-              placeholder={
-                isRu
-                  ? "Вставьте подпись транзакции или ссылку Solscan…"
-                  : "Paste Solana tx signature or Solscan URL…"
-              }
+              placeholder={labels.txPlaceholder}
               className="pro-input"
             />
           </label>
@@ -642,7 +773,7 @@ export default function ProCheckoutClient({
         {" · "}
         <a href={apkDownloadUrl()}>{labels.downloadApk}</a>
         {" · "}
-        <a href="/support/">{labels.supportLinkLabel}</a>
+        <a href="#support">{labels.supportLinkLabel}</a>
         {" · "}
         <a href="/terms/">{labels.termsLabel}</a>
         {" · "}

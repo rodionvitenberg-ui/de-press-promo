@@ -14,14 +14,13 @@ import type { ReactNode } from "react";
  */
 
 /**
- * Runs inline, before the page markup parses. /safety/ is runtime-less — a
- * stored nav flag is dropped there. Otherwise a stored flag (set by the
- * leave-curtain on the previous page) marks `dp-nav-in` — the new page opens
- * already covered by the curtain; without a flag `dp-boot-load` shows the
- * loader cover from the first paint. The flag is consumed here — the runtime
- * reads only the html class (runtime/transition.ts).
+ * Runs inline, before the page markup parses:
+ * 1) Resolves stored Dual Dark Sanctuary theme (`twilight` default | `moonlit`)
+ *    before first paint to prevent theme flash.
+ * 2) Consumes `sessionStorage["dp-nav"]` (curtain enter) or sets `dp-boot-load`
+ *    (preloader cover on direct opens); `/safety/` stays runtime-less.
  */
-const BOOT_STATE_SCRIPT = `(function(){try{if(/\\/safety\\/?$/.test(location.pathname)){sessionStorage.removeItem("dp-nav");return;}if(sessionStorage.getItem("dp-nav")==="1"){sessionStorage.removeItem("dp-nav");document.documentElement.classList.add("dp-nav-in");}else{document.documentElement.classList.add("dp-boot-load");}}catch(e){}})();`;
+const BOOT_STATE_SCRIPT = `(function(){try{var th=localStorage.getItem("tt-sanctuary-theme");if(th!=="moonlit"&&th!=="twilight"){var m=document.cookie.match(/(?:^|;\\s*)tt-theme=(twilight|moonlit)(?:;|$)/);th=m?m[1]:"twilight";}document.documentElement.dataset.sanctuary=th;}catch(e){document.documentElement.dataset.sanctuary="twilight";}try{if(/\\/safety\\/?$/.test(location.pathname)){sessionStorage.removeItem("dp-nav");return;}if(sessionStorage.getItem("dp-nav")==="1"){sessionStorage.removeItem("dp-nav");document.documentElement.classList.add("dp-nav-in");}else{document.documentElement.classList.add("dp-boot-load");}}catch(e){}})();`;
 
 export function LegacyShell({ children }: { children: ReactNode }) {
   return (

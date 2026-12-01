@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DEFAULT_LOCALE, getTranslator } from "@/i18n";
 import NotFoundClient from "@/components/pages/not-found-client";
 import { LegacyShell } from "./legacy-shell";
@@ -16,9 +16,21 @@ import { LegacyShell } from "./legacy-shell";
 
 const t = getTranslator(DEFAULT_LOCALE);
 
+export const viewport: Viewport = {
+  themeColor: "#0C101B",
+};
+
 export const metadata: Metadata = {
   title: t("meta.notfound.title"),
   description: t("meta.notfound.description"),
+  icons: {
+    icon: [
+      { url: "/favicon.png", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/favicon.png",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "192x192", type: "image/png" }],
+  },
 };
 
 export default function GlobalNotFound() {

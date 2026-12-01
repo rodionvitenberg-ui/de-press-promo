@@ -21,11 +21,12 @@ const BASE_URL = process.env.BASE_URL ?? "http://localhost:3111";
 const PAGES = [
   { name: "home", path: "/" },
   { name: "about", path: "/about/" },
-  { name: "values", path: "/values/" },
   { name: "contact", path: "/contact/" },
   { name: "safety", path: "/safety/" },
   { name: "privacy", path: "/privacy/" },
-  { name: "support", path: "/support/" },
+  { name: "terms", path: "/terms/" },
+  { name: "shop", path: "/shop/" },
+  { name: "account", path: "/account/" },
 ];
 
 mkdirSync(BASE, { recursive: true });
