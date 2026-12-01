@@ -90,7 +90,7 @@ export function appBaseUrl(): string {
 
 export function apkDownloadUrl(): string {
   return (
-    process.env.NEXT_PUBLIC_TAROT_APK_URL ?? ""
+    process.env.NEXT_PUBLIC_TAROT_APK_URL ?? "/downloads/tarottree-latest.apk"
   ).trim();
 }
 

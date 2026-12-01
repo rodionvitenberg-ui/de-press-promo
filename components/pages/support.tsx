@@ -1,5 +1,6 @@
 import { type PageContentProps, type PageModule } from "./renderer";
 import {
+  CookieBar,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -80,81 +81,6 @@ function QrIcon() {
   );
 }
 
-export function SupportOptions({ t }: Pick<PageContentProps, "t">) {
-  return (
-    <details id="support" className="reading-column">
-      <summary>{t("support.title")}</summary>
-      <p>{t("support.lead")}</p>
-      <section className="support-section">
-        <h2 className="support-subtitle">{t("support.manifestTitle")}</h2>
-        <ul className="support-list appear-delay--1">
-          {MANIFEST.map((item) => (
-            <li key={item}>{t(item)}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="support-section">
-        <h2 className="support-subtitle">{t("support.treasuryTitle")}</h2>
-
-        {GATEWAYS.map((gateway) => {
-          const address = GATEWAY_ADDRESSES[gateway.id];
-          return (
-            <div
-              className="support-wallet appear-delay--1"
-              key={gateway.id}
-              data-address={address}
-            >
-              <h3 className="support-wallet-name">{t(gateway.name)}</h3>
-              <p className="support-wallet-text">{t(gateway.text)}</p>
-
-              <p className="support-wallet-address">
-                <span aria-hidden="true">{shortAddress(address)}</span>
-                <span className="u-visually-hidden">{address}</span>
-              </p>
-
-              <div className="support-wallet-actions">
-                <button
-                  type="button"
-                  className="support-wallet-copy js-support-copy"
-                  data-copied={t("support.gateway.copied")}
-                >
-                  <span className="support-wallet-copy-label">
-                    {t("support.gateway.copy")}
-                  </span>
-                </button>
-
-                <span className="support-wallet-qr-wrap">
-                  <button
-                    type="button"
-                    className="support-wallet-qr js-support-qr"
-                    aria-expanded="false"
-                    aria-label={t("support.gateway.qr")}
-                  >
-                    <QrIcon />
-                  </button>
-
-                  <span className="support-wallet-qr-pop" hidden>
-                    <picture>
-                      <img
-                        src={`/static/assets/images/support/qr-${gateway.id}.svg`}
-                        alt=""
-                        width={168}
-                        height={168}
-                        loading="lazy"
-                      />
-                    </picture>
-                  </span>
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </section>
-    </details>
-  );
-}
-
 function SupportContent({ t, locale, path, href }: PageContentProps) {
   return (
     <div className="site-wrapper">
@@ -168,7 +94,7 @@ function SupportContent({ t, locale, path, href }: PageContentProps) {
 
       <SiteMenuPanel />
 
-      <SiteMenu locale={locale} active={null} t={t} href={href} />
+      <SiteMenu active={null} t={t} href={href} />
 
       <div className="site-container" data-router-wrapper="">
         <main data-router-view="support" role="main">
@@ -185,10 +111,81 @@ function SupportContent({ t, locale, path, href }: PageContentProps) {
               </p>
             </header>
 
-            <SupportOptions t={t} />
+            <section className="support-section js-in-view">
+              <h2 className="support-subtitle appear-fade-up">
+                {t("support.manifestTitle")}
+              </h2>
+              <ul className="support-list appear-fade-up appear-delay--1">
+                {MANIFEST.map((item) => (
+                  <li key={item}>{t(item)}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="support-section js-in-view">
+              <h2 className="support-subtitle appear-fade-up">
+                {t("support.treasuryTitle")}
+              </h2>
+
+              {GATEWAYS.map((gateway) => {
+                const address = GATEWAY_ADDRESSES[gateway.id];
+                return (
+                  <div
+                    className="support-wallet appear-fade-up appear-delay--1"
+                    key={gateway.id}
+                    data-address={address}
+                  >
+                    <h3 className="support-wallet-name">{t(gateway.name)}</h3>
+                    <p className="support-wallet-text">{t(gateway.text)}</p>
+
+                    <p className="support-wallet-address">
+                      <span aria-hidden="true">{shortAddress(address)}</span>
+                      <span className="u-visually-hidden">{address}</span>
+                    </p>
+
+                    <div className="support-wallet-actions">
+                      <button
+                        type="button"
+                        className="support-wallet-copy js-support-copy"
+                        data-copied={t("support.gateway.copied")}
+                      >
+                        <span className="support-wallet-copy-label">
+                          {t("support.gateway.copy")}
+                        </span>
+                      </button>
+
+                      <span className="support-wallet-qr-wrap">
+                        <button
+                          type="button"
+                          className="support-wallet-qr js-support-qr"
+                          aria-expanded="false"
+                          aria-label={t("support.gateway.qr")}
+                        >
+                          <QrIcon />
+                        </button>
+
+                        <span className="support-wallet-qr-pop" hidden>
+                          <picture>
+                            <img
+                              src={`/static/assets/images/support/qr-${gateway.id}.svg`}
+                              alt=""
+                              width={168}
+                              height={168}
+                              loading="lazy"
+                            />
+                          </picture>
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
           </div>
         </main>
       </div>
+
+      <CookieBar t={t} href={href} />
 
       <SiteFooter t={t} href={href} locale={locale} path={path} />
     </div>

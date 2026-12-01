@@ -44,9 +44,8 @@ const ROUTES = process.env.SHOT_ROUTES
   : [
       { name: "home", path: "/" },
       { name: "about", path: "/about/" },
-      { name: "shop", path: "/shop/" },
-      { name: "account", path: "/account/" },
-      { name: "pro", path: "/pro/" },
+      { name: "values", path: "/values/" },
+      { name: "contact", path: "/contact/" },
     ];
 
 // ---------------------------------------------------------------------------

@@ -49,27 +49,6 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const first = pathname.split("/").filter(Boolean)[0] ?? "";
 
-  const moved: Record<string, [string, string]> = {
-    "/values/": ["/about/", "principles"],
-    "/contact/": ["/about/", "contact"],
-    "/support/": ["/pro/", "support"],
-  };
-  const oldPath = isLocale(first) ? pathname.slice(first.length + 1) : pathname;
-  const destination = moved[oldPath.replace(/\/?$/, "/")];
-  if (destination) {
-    const url = request.nextUrl.clone();
-    [url.pathname, url.hash] = destination;
-    const want = url.searchParams.get(LOCALE_COOKIE) ?? url.searchParams.get("lang");
-    const locale = isLocale(first) ? first : want && isLocale(want) ? want : null;
-    if (locale) {
-      url.searchParams.delete(LOCALE_COOKIE);
-      url.searchParams.delete("lang");
-    }
-    const response = NextResponse.redirect(url, 308);
-    if (locale) response.cookies.set(LOCALE_COOKIE, locale, COOKIE_OPTIONS);
-    return response;
-  }
-
   // (a) Legacy /<locale>/… URL → remember the locale, redirect to the clean path.
   if (isLocale(first)) {
     const clean = pathname.slice(first.length + 1) || "/";

@@ -2,6 +2,7 @@ import type { PageContentProps, PageModule } from "./renderer";
 import { fxBlock } from "@/i18n/core";
 import {
   CaretRight,
+  CookieBar,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -37,7 +38,7 @@ function NotFoundContent({ t, locale, path, href }: PageContentProps) {
 
       <SiteMenuPanel />
 
-      <SiteMenu locale={locale} active={null} t={t} href={href} />
+      <SiteMenu active={null} t={t} href={href} />
 
       <div className="site-container" data-router-wrapper="">
         <main data-router-view="not-found" role="main" data-sentences="">
@@ -93,8 +94,7 @@ function NotFoundContent({ t, locale, path, href }: PageContentProps) {
                 <CaretRight />
               </a>
 
-              <a href={href(locale === "ru" ? "/meanings/ru/" : "/meanings/")} className="nf-write">{t("shared.menu.almanac")}</a>
-              <a href={href("/about/#contact")} className="nf-write">
+              <a href={href("/contact/")} className="nf-write">
                 {t("notfound.write")}
               </a>
             </div>
@@ -102,6 +102,7 @@ function NotFoundContent({ t, locale, path, href }: PageContentProps) {
         </main>
       </div>
 
+      <CookieBar t={t} href={href} />
 
       <SiteFooter t={t} href={href} locale={locale} path={path} />
     </div>

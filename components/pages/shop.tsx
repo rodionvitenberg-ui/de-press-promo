@@ -1,5 +1,6 @@
 import { type PageContentProps, type PageModule } from "./renderer";
 import {
+  CookieBar,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -23,7 +24,7 @@ function ShopContent({ t, locale, path, href }: PageContentProps) {
 
       <SiteMenuPanel />
 
-      <SiteMenu locale={locale} active="shop" t={t} href={href} />
+      <SiteMenu active="shop" t={t} href={href} />
 
       <div className="site-container" data-router-wrapper="">
         <main data-router-view="shop" role="main">
@@ -92,6 +93,7 @@ function ShopContent({ t, locale, path, href }: PageContentProps) {
         </main>
       </div>
 
+      <CookieBar t={t} href={href} />
 
       <SiteFooter t={t} href={href} locale={locale} path={path} />
     </div>

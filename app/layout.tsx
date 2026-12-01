@@ -42,9 +42,9 @@ export const metadata: Metadata = {
   },
 };
 
-export function SiteDocument({ children, lang }: { children: ReactNode; lang: string }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={lang} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );

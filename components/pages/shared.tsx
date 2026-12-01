@@ -53,7 +53,7 @@ export function SiteHeader({ t, href }: SharedProps) {
         {tx(t, " shared.header.toApp")}
       </a>
 
-      <button type="button" className="site-header-button" aria-controls="site-menu" aria-expanded="false" title={t("shared.menu.open")}>
+      <button type="button" className="site-header-button" title={t("shared.menu.open")}>
         <span className="u-visually-hidden">{t("shared.menu.open")}</span>{" "}
         <span className="button-bar button-bar--1" />{" "}
         <span className="button-bar button-bar--2" />{" "}
@@ -115,10 +115,18 @@ export function SiteMenuPanel() {
 }
 
 const MENU_ITEMS = [
-  { key: "about", bare: "/about/", label: "shared.menu.about" },
-  { key: "almanac", bare: "/meanings/", label: "shared.menu.almanac" },
-  { key: "shop", bare: "/shop/", label: "shared.menu.shop" },
+  { key: "home", bare: "/", label: "shared.menu.home" },
   { key: "pro", bare: "/pro/", label: "shared.menu.pro" },
+  { key: "shop", bare: "/shop/", label: "shared.menu.shop" },
+  { key: "account", bare: "/account/", label: "shared.menu.account" },
+  { key: "about", bare: "/about/", label: "shared.menu.about" },
+  { key: "values", bare: "/values/", label: "shared.menu.values" },
+  { key: "contact", bare: "/contact/", label: "shared.menu.contact" },
+  { key: "support", bare: "/support/", label: "shared.menu.support" },
+];
+
+export const MENU_SOCIALS = [
+  { href: `mailto:${contactEmail()}`, icon: "twitter", label: "E-mail" },
 ];
 
 export const FOOTER_SOCIALS = [
@@ -139,7 +147,11 @@ export function SocialItem({
         {" "}
         <span className="u-from-mobile">
           {" "}
-          <span aria-label={s.label}>@</span>
+          <span className={`svg svg-${s.icon}`}>
+            <svg width="12" height="12">
+              <use xlinkHref={`/static/assets/spritesheet.svg#${s.icon}`} />
+            </svg>
+          </span>{" "}
         </span>{" "}
         <span className="u-from-desktop">{t(s.label)}</span>{" "}
       </a>
@@ -148,28 +160,55 @@ export function SocialItem({
 }
 
 export function SiteMenu({
-  active, locale,
+  active,
   t,
   href,
-}: SharedProps & { active: string | null; locale?: Locale }) {
+}: SharedProps & { active: string | null }) {
   return (
-    <div className="site-menu" id="site-menu" inert>
+    <div className="site-menu">
       <div className="center">
         <ul className="site-menu-list">
           {MENU_ITEMS.map((item) => (
             <li key={item.key} className="site-menu-item">
-              <a href={href(item.key === "almanac" && locale === "ru" ? "/meanings/ru/" : item.bare)} className={active === item.key ? "is-active" : ""}>
+              <a href={href(item.bare)} className={active === item.key ? "is-active" : ""}>
                 {t(item.label)}
               </a>
             </li>
           ))}
         </ul>
 
-        <a className="menu-library" href={href("/account/")}>{t("account.libraryTitle")} →</a>
+        <div className="site-menu-footer">
+          <div className="site-menu-content">
+            <p className="site-menu-slogan">{t("shared.footer.slogan")}</p>
+            <ul>
+              {MENU_SOCIALS.map((s) => (
+                <SocialItem key={s.icon} s={s} t={t} />
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
+
+export function CookieBar({ t, href }: SharedProps) {
+  return (
+    <div className="site-cookie js-cookie">
+      <p className="site-cookie__text">
+        {tx(t, "shared.cookie.text ")}
+        <a href={href("/privacy/")}>{t("shared.cookie.privacy")}</a>.
+      </p>
+
+      <div className="site-cookie__buttons">
+        <button type="button" className="site-cookie__button js-cookie-accept">{t("shared.cookie.accept")}</button>
+        <button type="button" className="site-cookie__button js-cookie-deny">{t("shared.cookie.decline")}</button>
+      </div>
+    </div>
+  );
+}
+
+
 
 export function SiteFooter({
   t,
@@ -209,7 +248,7 @@ export function SiteFooter({
 
         <div className="site-footer-bottom">
           <p className="site-footer-contact appear-fade-up">
-            <a href={href("/safety/")}>{t("safety.nowTitle")}</a>{" · "}
+            {tx(t, "shared.footer.help ")}
             <a href={`mailto:${contactEmail()}`}>{contactEmail()}</a>
           </p>
 
@@ -224,8 +263,8 @@ export function SiteFooter({
               <a href={href("/pro/")}>
                 {tx(t, "shared.menu.pro")}
               </a>{" | "}
-              <a href={href("/about/#contact")}>
-                {tx(t, "shared.menu.contact")}
+              <a href={href("/support/")}>
+                {tx(t, "common.support")}
               </a>
             </p>
 

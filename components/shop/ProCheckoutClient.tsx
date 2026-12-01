@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   apkDownloadUrl,
@@ -17,23 +16,14 @@ import {
 } from "./shop-api";
 
 export type ProCheckoutLabels = {
-  lifetime: string;
-  next: string;
-  method: string;
-  retry: string;
-  copy: string;
-  waiting: string;
-  pending: string;
-  saveReceipt: string;
-  offline: string;
-
-
+  earlyBadge: string;
+  slotsRemaining: string;
   monthlyTitle: string;
-
-
+  monthlyPeriod: string;
+  monthlyBadge: string;
   annualTitle: string;
-
-
+  annualPeriod: string;
+  annualBadge: string;
   emailLabel: string;
   emailPlaceholder: string;
   emailHelp: string;
@@ -130,13 +120,13 @@ function buildSolanaPayUri(order: ProOrderOutput, usdcMint: string): string {
 
 type PaymentRail = "creem" | "paddle" | "lava" | "solana";
 
-function railLabel(rail: PaymentRail): string {
+function railLabel(rail: PaymentRail, isRu: boolean): string {
   switch (rail) {
     case "creem":
     case "paddle":
-      return "Visa / Mastercard · Apple Pay · Google Pay";
+      return isRu ? "Карта / Apple Pay / Google Pay" : "Card · Apple Pay · Google Pay";
     case "lava":
-      return "Lava.top · МИР / СБП";
+      return isRu ? "Карты мира · МИР / СБП (Lava.top)" : "Card / CIS (Lava.top)";
     case "solana":
       return "Solana (USDC / SOL)";
   }
@@ -146,30 +136,24 @@ export default function ProCheckoutClient({
   labels,
   locale,
 }: {
-  locale: string;
   labels: ProCheckoutLabels;
+  locale: string;
 }) {
   const [offer, setOffer] = useState<ProOffer>(DEFAULT_OFFER);
-  const [offerState, setOfferState] = useState<"loading" | "ready" | "error">(
-    "loading",
-  );
-  const [choosingPayment, setChoosingPayment] = useState(false);
-  const [plan, setPlan] = useState<"early_monthly" | "annual" | "lifetime">(
-    "early_monthly",
-  );
+  const [plan, setPlan] = useState<"early_monthly" | "annual" | "lifetime">("early_monthly");
   const [rail, setRail] = useState<PaymentRail>("solana");
   const [asset, setAsset] = useState<"USDC" | "SOL">("USDC");
   const [email, setEmail] = useState("");
   const [order, setOrder] = useState<ProOrderOutput | null>(null);
   const [txSignature, setTxSignature] = useState("");
   const [busy, setBusy] = useState(false);
-  const [confirmationDelayed, setConfirmationDelayed] = useState(false);
   const [pollingPaidOrder, setPollingPaidOrder] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [returnHref, setReturnHref] = useState<string>(appBaseUrl());
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
 
+  const isRu = locale.toLowerCase().startsWith("ru");
   const fiatProviders = offer.fiatProviders ?? [];
 
   useEffect(() => {
@@ -178,80 +162,70 @@ export default function ProCheckoutClient({
     const qPlan = params.get("plan")?.trim();
     const qReturn = safeReturnUrl(params.get("return"));
     const paidOrderId = params.get("paid_order")?.trim();
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (cancelled) return;
-      if (qReturn) setReturnHref(qReturn);
-      if (qPlan === "annual") setPlan("annual");
-      if (qPlan === "lifetime") setPlan("lifetime");
-      if (qEmail) {
-        setEmail(qEmail);
-      } else {
-        const saved = loadStoredSession();
-        if (saved?.email) setEmail(saved.email);
-      }
+    if (qReturn) setReturnHref(qReturn);
+    if (qPlan === "annual") setPlan("annual");
+    if (qPlan === "lifetime") setPlan("lifetime");
+    if (qEmail) {
+      setEmail(qEmail);
+    } else {
+      const saved = loadStoredSession();
+      if (saved?.email) setEmail(saved.email);
+    }
 
-      // If returning from hosted fiat checkout (Creem / Paddle / Lava.top), poll order status.
-      if (paidOrderId) {
-        setPollingPaidOrder(true);
-        (async () => {
-          for (let attempt = 0; attempt < 6 && !cancelled; attempt++) {
-            try {
-              const fetched = await fetchProOrder(paidOrderId);
-              if (cancelled) return;
-              if (fetched.status === "paid" && fetched.receipt) {
-                setOrder(fetched);
-                setPollingPaidOrder(false);
-                return;
-              }
-            } catch {
-              // Keep retrying briefly while webhook settles.
+    // If returning from hosted fiat checkout (Creem / Paddle / Lava.top), poll order status.
+    let cancelled = false;
+    if (paidOrderId) {
+      setPollingPaidOrder(true);
+      (async () => {
+        for (let attempt = 0; attempt < 6 && !cancelled; attempt++) {
+          try {
+            const fetched = await fetchProOrder(paidOrderId);
+            if (cancelled) return;
+            if (fetched.status === "paid" && fetched.receipt) {
+              setOrder(fetched);
+              setPollingPaidOrder(false);
+              return;
             }
-            await new Promise((r) => setTimeout(r, 2000));
+          } catch {
+            // Keep retrying briefly while webhook settles.
           }
-          if (!cancelled) {
-            setPollingPaidOrder(false);
-            setConfirmationDelayed(true);
-          }
-        })();
-      } else {
-        // Restore an active pending Solana order if mobile browser reloaded the tab during Phantom switch.
-        try {
-          const raw = window.sessionStorage.getItem(PENDING_ORDER_KEY);
-          if (raw) {
-            const restored = JSON.parse(raw) as ProOrderOutput;
-            if (
-              restored?.id &&
-              restored.provider === "solana" &&
-              restored.status !== "paid" &&
-              Date.parse(restored.expiresAt) > Date.now()
-            ) {
-              setOrder(restored);
-              if (restored.email && !qEmail) setEmail(restored.email);
-            } else {
-              window.sessionStorage.removeItem(PENDING_ORDER_KEY);
-            }
-          }
-        } catch {
-          // Ignore storage errors.
+          await new Promise((r) => setTimeout(r, 2000));
         }
+        if (!cancelled) setPollingPaidOrder(false);
+      })();
+    } else {
+      // Restore an active pending Solana order if mobile browser reloaded the tab during Phantom switch.
+      try {
+        const raw = window.sessionStorage.getItem(PENDING_ORDER_KEY);
+        if (raw) {
+          const restored = JSON.parse(raw) as ProOrderOutput;
+          if (
+            restored?.id &&
+            restored.provider === "solana" &&
+            restored.status !== "paid" &&
+            Date.parse(restored.expiresAt) > Date.now()
+          ) {
+            setOrder(restored);
+            if (restored.email && !qEmail) setEmail(restored.email);
+          } else {
+            window.sessionStorage.removeItem(PENDING_ORDER_KEY);
+          }
+        }
+      } catch {
+        // Ignore storage errors.
       }
-    });
+    }
+
     fetchProOffer()
       .then((nextOffer) => {
         if (cancelled) return;
         setOffer(nextOffer);
-        setOfferState("ready");
-        if (
-          nextOffer.fiatEnabled &&
-          nextOffer.fiatProviders &&
-          nextOffer.fiatProviders.length > 0
-        ) {
+        if (nextOffer.fiatEnabled && nextOffer.fiatProviders && nextOffer.fiatProviders.length > 0) {
           setRail(nextOffer.fiatProviders[0]);
         }
       })
       .catch(() => {
-        if (!cancelled) setOfferState("error");
+        // Keep default fallback offer if backend is offline.
       });
 
     return () => {
@@ -261,13 +235,11 @@ export default function ProCheckoutClient({
 
   useEffect(() => {
     if (!order || order.status === "paid") {
+      setSecondsLeft(null);
       return;
     }
     const tick = () => {
-      const diff = Math.max(
-        0,
-        Math.floor((Date.parse(order.expiresAt) - Date.now()) / 1000),
-      );
+      const diff = Math.max(0, Math.floor((Date.parse(order.expiresAt) - Date.now()) / 1000));
       setSecondsLeft(diff);
     };
     tick();
@@ -288,18 +260,16 @@ export default function ProCheckoutClient({
     }
   }
 
-  const hasEarlySlots =
-    offerState === "ready" && offer.earlySupporterRemaining > 0;
-  const activeMonthlyMinor = hasEarlySlots
-    ? offer.earlyMonthlyMinor
-    : offer.standardMonthlyMinor;
-  const activeAnnualMinor = hasEarlySlots
-    ? offer.annualMinor
-    : offer.standardAnnualMinor;
+  const hasEarlySlots = offer.earlySupporterRemaining > 0;
+  const activeMonthlyMinor = hasEarlySlots ? offer.earlyMonthlyMinor : offer.standardMonthlyMinor;
+  const activeAnnualMinor = hasEarlySlots ? offer.annualMinor : offer.standardAnnualMinor;
+
+  const slotsText = labels.slotsRemaining
+    .replace("{remaining}", String(offer.earlySupporterRemaining))
+    .replace("{total}", String(offer.earlySupporterTotal));
 
   async function handleStartOrder(e: React.FormEvent) {
     e.preventDefault();
-    if (offerState !== "ready" || !choosingPayment) return;
     const clean = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
       setError(labels.invalidEmail);
@@ -320,20 +290,20 @@ export default function ProCheckoutClient({
         const created = await createProFiatOrder({
           email: clean,
           plan: selectedPlan,
-          locale,
           provider: rail,
+          locale,
         });
         if (created.checkoutUrl) {
           window.location.assign(created.checkoutUrl);
           return;
         }
-        throw new Error(labels.offline);
+        throw new Error(isRu ? "Не удалось открыть платёжную страницу." : "Could not open checkout page.");
       }
       const created = await createProOrder({
         email: clean,
         plan: selectedPlan,
-        locale,
         asset,
+        locale,
       });
       persistOrder(created);
     } catch (err) {
@@ -354,14 +324,9 @@ export default function ProCheckoutClient({
     setBusy(true);
     setError(null);
     try {
-      const confirmed = await verifyProSolana({
-        orderId: order.id,
-        txSignature: sig,
-      });
+      const confirmed = await verifyProSolana({ orderId: order.id, txSignature: sig });
       persistOrder(confirmed);
-      fetchProOffer()
-        .then(setOffer)
-        .catch(() => {});
+      fetchProOffer().then(setOffer).catch(() => {});
     } catch (err) {
       setError(err instanceof Error ? err.message : labels.invalidTx);
     } finally {
@@ -373,10 +338,7 @@ export default function ProCheckoutClient({
     try {
       await navigator.clipboard.writeText(value);
       setCopiedField(field);
-      setTimeout(
-        () => setCopiedField((prev) => (prev === field ? null : prev)),
-        2000,
-      );
+      setTimeout(() => setCopiedField((prev) => (prev === field ? null : prev)), 2000);
     } catch {
       // Clipboard blocked in insecure context.
     }
@@ -390,16 +352,23 @@ export default function ProCheckoutClient({
 
   return (
     <div className="pro-checkout">
-      {confirmationDelayed ? (
-        <section role="status">
-          <p>{labels.pending}</p>
-          <button onClick={() => window.location.reload()}>
-            {labels.retry}
-          </button>
-        </section>
-      ) : pollingPaidOrder ? (
+      {hasEarlySlots ? (
+        <div className="pro-early-banner">
+          <span className="pro-early-pill">{labels.earlyBadge}</span>
+          <span className="pro-early-slots">{slotsText}</span>
+        </div>
+      ) : null}
+
+      {pollingPaidOrder ? (
         <section className="pro-card">
-          <h2 className="pro-card-title">{labels.waiting}</h2>
+          <h2 className="pro-card-title">
+            {isRu ? "Подтверждаем вашу оплату…" : "Confirming your payment…"}
+          </h2>
+          <p className="pro-meta-line">
+            {isRu
+              ? "Обычно это занимает 2–5 секунд. Не закрывайте страницу."
+              : "This usually takes 2–5 seconds. Please keep this page open."}
+          </p>
         </section>
       ) : paid && order.receipt ? (
         <section className="pro-card pro-card--success">
@@ -412,211 +381,169 @@ export default function ProCheckoutClient({
               className="shop-filter-pill"
               onClick={() => copyValue("receipt", order.receipt!.receiptNumber)}
             >
-              {copiedField === "receipt" ? labels.copiedWallet : labels.copy}
+              {copiedField === "receipt" ? labels.copiedWallet : isRu ? "Копировать чек" : "Copy receipt"}
             </button>
           </p>
           {order.receipt.earlySupporterSlot ? (
             <p className="pro-meta-line">
-              <strong>{labels.slotLabel}:</strong> #
-              {order.receipt.earlySupporterSlot} / {offer.earlySupporterTotal}
+              <strong>{labels.slotLabel}:</strong> #{order.receipt.earlySupporterSlot} /{" "}
+              {offer.earlySupporterTotal}
             </p>
           ) : null}
           <p className="pro-meta-line">
             {order.receipt.emailSent
               ? labels.receiptEmailed
-              : labels.saveReceipt}
+              : isRu
+                ? "Сохраните номер чека выше (он понадобится, если вы ещё не регистрировались в приложении)."
+                : "Please save your receipt number above (you will need it if you have not created an app account yet)."}
           </p>
           <div className="pro-howto">
             <h3>{labels.howtoTitle}</h3>
             <p>{labels.howtoSteps}</p>
           </div>
           <div className="pro-actions">
-            <a
-              href={returnHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shop-filter-pill is-active"
-            >
+            <a href={returnHref} target="_blank" rel="noopener noreferrer" className="shop-filter-pill is-active">
               {labels.openWebApp}
             </a>
-            {apkDownloadUrl() && (
-              <a href={apkDownloadUrl()} className="shop-filter-pill">
-                {labels.downloadApk}
-              </a>
-            )}
+            <a href={apkDownloadUrl()} className="shop-filter-pill">
+              {labels.downloadApk}
+            </a>
           </div>
         </section>
       ) : !order ? (
         <form className="pro-card" onSubmit={handleStartOrder}>
-          {offerState === "ready" ? (
-            <>
-              <div className="pro-plans">
-                <button
-                  type="button"
-                  className={`pro-plan-tile ${plan === "early_monthly" ? "is-selected" : ""}`}
-                  aria-pressed={plan === "early_monthly"}
-                  onClick={() => setPlan("early_monthly")}
-                >
-                  <span className="pro-plan-name">{labels.monthlyTitle}</span>
-                  <span className="pro-plan-prices">
-                    <strong>{formatUsdMinor(activeMonthlyMinor)}</strong>
-                    {hasEarlySlots &&
-                    offer.standardMonthlyMinor > activeMonthlyMinor ? (
-                      <del>{formatUsdMinor(offer.standardMonthlyMinor)}</del>
-                    ) : null}
-                  </span>
-                </button>
+          <ul className="pro-benefits-list">
+            <li>{isRu ? "Безлимитный диалог с AI-Оракулом и разбор раскладов" : "Unlimited AI Oracle dialogue & deep spread synthesis"}</li>
+            <li>{isRu ? "Безлимитное сканирование физических раскладов камерой" : "Unlimited physical card & spread camera scans"}</li>
+            <li>{isRu ? "Безлимитные натальные профили и Синастрия (совместимость)" : "Unlimited natal profiles & Synastry compatibility"}</li>
+            <li>{isRu ? "Мгновенная активация по Email + официальный чек on-chain" : "Instant Email unlock + verifiable on-chain receipt"}</li>
+          </ul>
 
-                <button
-                  type="button"
-                  className={`pro-plan-tile ${plan === "annual" ? "is-selected" : ""}`}
-                  aria-pressed={plan === "annual"}
-                  onClick={() => setPlan("annual")}
-                >
-                  <span className="pro-plan-name">{labels.annualTitle}</span>
-                  <span className="pro-plan-prices">
-                    <strong>{formatUsdMinor(activeAnnualMinor)}</strong>
-                    {hasEarlySlots &&
-                    offer.standardAnnualMinor > activeAnnualMinor ? (
-                      <del>{formatUsdMinor(offer.standardAnnualMinor)}</del>
-                    ) : null}
-                  </span>
-                </button>
+          <div className="pro-plans">
+            <button
+              type="button"
+              className={`pro-plan-tile ${plan === "early_monthly" ? "is-selected" : ""}`}
+              onClick={() => setPlan("early_monthly")}
+            >
+              {hasEarlySlots ? <span className="pro-plan-badge">{labels.monthlyBadge}</span> : null}
+              <span className="pro-plan-name">{labels.monthlyTitle}</span>
+              <span className="pro-plan-prices">
+                <strong>{formatUsdMinor(activeMonthlyMinor)}</strong>
+                {hasEarlySlots && offer.standardMonthlyMinor > activeMonthlyMinor ? (
+                  <del>{formatUsdMinor(offer.standardMonthlyMinor)}</del>
+                ) : null}
+                <em>{labels.monthlyPeriod}</em>
+              </span>
+            </button>
 
+            <button
+              type="button"
+              className={`pro-plan-tile ${plan === "annual" ? "is-selected" : ""}`}
+              onClick={() => setPlan("annual")}
+            >
+              <span className="pro-plan-badge">{labels.annualBadge}</span>
+              <span className="pro-plan-name">{labels.annualTitle}</span>
+              <span className="pro-plan-prices">
+                <strong>{formatUsdMinor(activeAnnualMinor)}</strong>
+                {hasEarlySlots && offer.standardAnnualMinor > activeAnnualMinor ? (
+                  <del>{formatUsdMinor(offer.standardAnnualMinor)}</del>
+                ) : null}
+                <em>{labels.annualPeriod}</em>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`pro-plan-tile ${plan === "lifetime" ? "is-selected" : ""}`}
+              onClick={() => setPlan("lifetime")}
+            >
+              <span className="pro-plan-badge">{isRu ? "НАВСЕГДА" : "FOREVER"}</span>
+              <span className="pro-plan-name">{isRu ? "Вечный PRO" : "Lifetime PRO"}</span>
+              <span className="pro-plan-prices">
+                <strong>{formatUsdMinor(offer.lifetimeMinor ?? 5999)}</strong>
+                <em>{isRu ? "один раз навсегда" : "one-time forever"}</em>
+              </span>
+            </button>
+          </div>
+
+          <label className="pro-field">
+            <span>{labels.emailLabel}</span>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={labels.emailPlaceholder}
+              className="pro-input"
+            />
+            <small>{labels.emailHelp}</small>
+          </label>
+
+          {fiatProviders.length > 0 ? (
+            <div className="pro-asset-row">
+              <span className="pro-field-label">
+                {isRu ? "Способ оплаты" : "Payment method"}
+              </span>
+              <div className="shop-filters">
+                {fiatProviders.map((provider) => (
+                  <button
+                    key={provider}
+                    type="button"
+                    className={`shop-filter-pill ${rail === provider ? "is-active" : ""}`}
+                    onClick={() => setRail(provider)}
+                  >
+                    {railLabel(provider, isRu)}
+                  </button>
+                ))}
                 <button
                   type="button"
-                  className={`pro-plan-tile ${plan === "lifetime" ? "is-selected" : ""}`}
-                  aria-pressed={plan === "lifetime"}
-                  onClick={() => setPlan("lifetime")}
+                  className={`shop-filter-pill ${rail === "solana" ? "is-active" : ""}`}
+                  onClick={() => setRail("solana")}
                 >
-                  <span className="pro-plan-name">{labels.lifetime}</span>
-                  <span className="pro-plan-prices">
-                    <strong>
-                      {formatUsdMinor(offer.lifetimeMinor ?? 5999)}
-                    </strong>
-                  </span>
+                  {railLabel("solana", isRu)}
                 </button>
               </div>
+            </div>
+          ) : null}
 
-              {!choosingPayment && (
+          {rail === "solana" ? (
+            <div className="pro-asset-row">
+              <span className="pro-field-label">{labels.assetLabel}</span>
+              <div className="shop-filters">
                 <button
                   type="button"
-                  className="pro-submit-btn"
-                  onClick={() => setChoosingPayment(true)}
+                  className={`shop-filter-pill ${asset === "USDC" ? "is-active" : ""}`}
+                  onClick={() => setAsset("USDC")}
                 >
-                  {labels.next}
+                  {labels.assetUsdc}
                 </button>
-              )}
-              {choosingPayment && (
-                <>
-                  <label className="pro-field">
-                    <span>{labels.emailLabel}</span>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={labels.emailPlaceholder}
-                      className="pro-input"
-                    />
-                    <small>{labels.emailHelp}</small>
-                  </label>
+                <button
+                  type="button"
+                  className={`shop-filter-pill ${asset === "SOL" ? "is-active" : ""}`}
+                  onClick={() => setAsset("SOL")}
+                >
+                  {labels.assetSol}
+                </button>
+              </div>
+            </div>
+          ) : null}
 
-                  {fiatProviders.length > 0 ? (
-                    <div className="pro-asset-row">
-                      <span className="pro-field-label">{labels.method}</span>
-                      <div className="shop-filters">
-                        {fiatProviders.map((provider) => (
-                          <button
-                            key={provider}
-                            type="button"
-                            className={`shop-filter-pill ${rail === provider ? "is-active" : ""}`}
-                            onClick={() => setRail(provider)}
-                          >
-                            {railLabel(provider)}
-                          </button>
-                        ))}
-                        <button
-                          type="button"
-                          className={`shop-filter-pill ${rail === "solana" ? "is-active" : ""}`}
-                          onClick={() => setRail("solana")}
-                        >
-                          {railLabel("solana")}
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
+          {error ? <p className="pro-error">{error}</p> : null}
 
-                  {rail === "solana" ? (
-                    <div className="pro-asset-row">
-                      <span className="pro-field-label">
-                        {labels.assetLabel}
-                      </span>
-                      <div className="shop-filters">
-                        <button
-                          type="button"
-                          className={`shop-filter-pill ${asset === "USDC" ? "is-active" : ""}`}
-                          onClick={() => setAsset("USDC")}
-                        >
-                          {labels.assetUsdc}
-                        </button>
-                        <button
-                          type="button"
-                          className={`shop-filter-pill ${asset === "SOL" ? "is-active" : ""}`}
-                          onClick={() => setAsset("SOL")}
-                        >
-                          {labels.assetSol}
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
+          <button type="submit" disabled={busy} className="pro-submit-btn">
+            {busy ? labels.processing : labels.startCheckout}
+          </button>
 
-                  {error ? <p className="pro-error">{error}</p> : null}
-
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="pro-submit-btn"
-                  >
-                    {busy
-                      ? labels.processing
-                      : rail === "solana"
-                        ? labels.startCheckout
-                        : railLabel(rail)}
-                  </button>
-
-                  <div className="pro-howto">
-                    <h3>{labels.howtoTitle}</h3>
-                    <p>{labels.howtoSteps}</p>
-                  </div>
-                </>
-              )}
-            </>
-          ) : (
-            <p role="status">
-              {offerState === "loading" ? (
-                "…"
-              ) : (
-                <>
-                  <span>{labels.offline} </span>
-                  <button
-                    type="button"
-                    onClick={() => window.location.reload()}
-                  >
-                    {labels.retry}
-                  </button>
-                </>
-              )}
-            </p>
-          )}
+          <div className="pro-howto">
+            <h3>{labels.howtoTitle}</h3>
+            <p>{labels.howtoSteps}</p>
+          </div>
         </form>
       ) : (
         <form className="pro-card" onSubmit={handleVerifyTx}>
           <h2 className="pro-card-title">
             {labels.stepSendTitle}
-            {countdownText ? (
-              <span className="pro-timer"> · {countdownText}</span>
-            ) : null}
+            {countdownText ? <span className="pro-timer"> · {countdownText}</span> : null}
           </h2>
           <div className="pro-solana-box">
             {order.destinationWallet === STATIC_QR_WALLET ? (
@@ -645,32 +572,28 @@ export default function ProCheckoutClient({
                   href={buildSolanaPayUri(order, offer.usdcMint)}
                   className="shop-filter-pill is-active"
                 >
-                  {"Phantom / Solflare ↗"}
+                  {isRu ? "Открыть в Phantom / Solflare" : "Open in Phantom / Solflare"}
                 </a>
                 <button
                   type="button"
                   className="shop-filter-pill"
                   onClick={() => copyValue("wallet", order.destinationWallet)}
                 >
-                  {copiedField === "wallet"
-                    ? labels.copiedWallet
-                    : labels.copyWallet}
+                  {copiedField === "wallet" ? labels.copiedWallet : labels.copyWallet}
                 </button>
                 <button
                   type="button"
                   className="shop-filter-pill"
-                  onClick={() =>
-                    copyValue("amount", exactTransferAmount(order))
-                  }
+                  onClick={() => copyValue("amount", exactTransferAmount(order))}
                 >
-                  {copiedField === "amount" ? labels.copiedWallet : labels.copy}
+                  {copiedField === "amount" ? labels.copiedWallet : isRu ? "Копировать сумму" : "Copy amount"}
                 </button>
                 <button
                   type="button"
                   className="shop-filter-pill"
                   onClick={() => copyValue("memo", order.referenceMemo)}
                 >
-                  {copiedField === "memo" ? labels.copiedWallet : labels.copy}
+                  {copiedField === "memo" ? labels.copiedWallet : isRu ? "Копировать Memo" : "Copy memo"}
                 </button>
               </div>
             </div>
@@ -683,7 +606,11 @@ export default function ProCheckoutClient({
               required
               value={txSignature}
               onChange={(e) => setTxSignature(e.target.value)}
-              placeholder={labels.txPlaceholder}
+              placeholder={
+                isRu
+                  ? "Вставьте подпись транзакции или ссылку Solscan…"
+                  : "Paste Solana tx signature or Solscan URL…"
+              }
               className="pro-input"
             />
           </label>
@@ -713,15 +640,13 @@ export default function ProCheckoutClient({
           {labels.openWebApp}
         </a>
         {" · "}
-        {apkDownloadUrl() && (
-          <a href={apkDownloadUrl()}>{labels.downloadApk}</a>
-        )}
+        <a href={apkDownloadUrl()}>{labels.downloadApk}</a>
         {" · "}
-        <a href="#support">{labels.supportLinkLabel}</a>
+        <a href="/support/">{labels.supportLinkLabel}</a>
         {" · "}
-        <Link href="/terms/">{labels.termsLabel}</Link>
+        <a href="/terms/">{labels.termsLabel}</a>
         {" · "}
-        <Link href="/privacy/">{labels.privacyLabel}</Link>
+        <a href="/privacy/">{labels.privacyLabel}</a>
       </div>
     </div>
   );

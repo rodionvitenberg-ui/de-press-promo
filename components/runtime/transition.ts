@@ -19,7 +19,7 @@ const NAV_FLAG = "dp-nav";
 
 /** The only runtime-less page: plain navigation, no curtain, flag dropped. */
 function isStaticRoute(pathname: string): boolean {
-  return /^\/(?:meanings|shop|pro|account|safety)(?:\/|$)/.test(pathname);
+  return /\/safety\/?$/.test(pathname);
 }
 
 /** Intercept internal navigations: cover the screen, then leave the page. */

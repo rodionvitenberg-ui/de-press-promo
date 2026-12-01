@@ -2,6 +2,7 @@ import { Fx, tx, type PageContentProps, type PageModule } from "./renderer";
 import { apkDownloadUrl, appBaseUrl, contactEmail } from "@/components/shop/shop-api";
 import {
   CaretRight,
+  CookieBar,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -20,7 +21,6 @@ import type { Translator } from "@/i18n/core";
  */
 
 type CaseItem = {
-  almanac?: boolean;
   theme: string;
   matcap: string;
   /** The feeling — or the case name (dictionary key); list trigger and the big card name. */
@@ -56,7 +56,6 @@ const CASES: CaseItem[] = [
   {
     theme: "this-was-louises-phone",
     matcap: "11, 11",
-    almanac: true,
     name: "cases.misfit.name",
     lines: ["cases.misfit.line1", " cases.misfit.line2"],
     offer: "cases.offer.similarStory",
@@ -64,7 +63,6 @@ const CASES: CaseItem[] = [
   {
     theme: "kikk-18",
     matcap: "9, 9",
-    almanac: true,
     name: "cases.pulse.name",
     lines: ["cases.pulse.line1"],
     offer: "cases.offer.more",
@@ -85,12 +83,12 @@ const CASES: CaseItem[] = [
   },
 ];
 
-function CaseScene({ item, t, target }: { item: CaseItem; t: Translator; target: string }) {
+function CaseScene({ item, t, href }: { item: CaseItem; t: Translator; href: (bare: string) => string }) {
   return (
     <div className={`home-cases-scene home-cases-scene--${item.theme}`}>
       <h3 className="u-visually-hidden">{t(item.name)}</h3>
       <div className="inner">
-        <a href={target} className="home-cases-link">
+        <a href={href("/about/")} className="home-cases-link">
           <span className="u-visually-hidden">{t(item.name)}</span>
         </a>
         <div className="home-cases-content">
@@ -120,8 +118,6 @@ function CaseScene({ item, t, target }: { item: CaseItem; t: Translator; target:
 
 
 function HomeContent({ t, locale, path, href }: PageContentProps) {
-  const caseTarget = (item: CaseItem) =>
-    item.almanac ? (locale === "ru" ? "/meanings/ru/" : "/meanings/") : "/about/";
   return (
     <div className="site-wrapper">
       <SiteHeader t={t} href={href} />
@@ -134,7 +130,7 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
 
       <SiteMenuPanel />
 
-      <SiteMenu locale={locale} active={null} t={t} href={href} />
+      <SiteMenu active={null} t={t} href={href} />
 
       <div className="site-container" data-router-wrapper="">
           <main data-router-view="home" role="main">
@@ -180,7 +176,7 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
                   </a>
                   <ul>
                     <li><a href={href("/pro/")}>{t("home.hero.proLink")}</a></li>
-                    {apkDownloadUrl() && <li><a href={apkDownloadUrl()}>{t("home.hero.apkLink")}</a></li>}
+                    <li><a href={apkDownloadUrl()}>{t("home.hero.apkLink")}</a></li>
                     <li><a href={`mailto:${contactEmail()}`}>{t("E-mail")}</a></li>
                   </ul>
                 </div>
@@ -194,7 +190,7 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
                 <ul className="home-cases-list js-cases-list">
                   {CASES.map((item) => (
                     <li key={item.theme} className="js-in-view appear-fade-up">
-                      <a href={caseTarget(item)} data-theme={item.theme} data-matcap={item.matcap}>
+                      <a href={href("/about/")} data-theme={item.theme} data-matcap={item.matcap}>
                         {t(item.name)}
                       </a>
                     </li>
@@ -204,7 +200,7 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
 
               <div className="home-cases-scenes">
                 {CASES.map((item) => (
-                  <CaseScene key={item.theme} item={item} t={t} target={caseTarget(item)} />
+                  <CaseScene key={item.theme} item={item} t={t} href={href} />
                 ))}
               </div>
             </section>
@@ -237,7 +233,7 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
                     </p>
                   </div>
 
-                  <a href={href("/about/#principles")} className="home-about-link link link--under" title={t("home.about.link")}>
+                  <a href={href("/values/")} className="home-about-link link link--under" title={t("home.about.link")}>
                     {" "}
                     <span className="link-label">{t("shared.menu.values")}</span>{" "}
                     <span className="link-line" />{" "}
@@ -249,6 +245,7 @@ function HomeContent({ t, locale, path, href }: PageContentProps) {
           </main>
         </div>
 
+        <CookieBar t={t} href={href} />
 
         <SiteFooter t={t} href={href} locale={locale} path={path} />
       </div>

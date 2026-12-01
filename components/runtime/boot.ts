@@ -2,6 +2,7 @@ import { applyDeviceFlags, detectCapabilities, fallbackWithoutScene } from "./ca
 import type { Island } from "./island";
 import { Island as IslandClass } from "./island";
 import { initCases } from "./cases";
+import { initCookie } from "./cookie";
 import { initHeader } from "./header";
 import { initLoader } from "./loader";
 import { initMenu } from "./menu";
@@ -95,15 +96,6 @@ export async function bootRuntime(options: BootOptions): Promise<RuntimeHandle> 
     options.dataPage in PAGE_STATES ? options.dataPage : "home"
   ) as PageSlug;
 
-  if (["shop", "account", "pro"].includes(options.dataPage)) {
-    document.documentElement.classList.remove("dp-boot-load", "dp-nav-in");
-    document.body.classList.remove("lock-scroll");
-    const menu = initMenu(() => null);
-    cleanups.push(menu.destroy, initHeader(menu.isOpen), initReveals().destroy);
-    if (options.dataPage === "pro") cleanups.push(initSupportCopy());
-    return { destroy };
-  }
-
   const loader = initLoader({
     // The ring shows on direct opens; a curtain-transition enter stays under
     // the cover (the curtain is the preloader there).
@@ -149,10 +141,11 @@ export async function bootRuntime(options: BootOptions): Promise<RuntimeHandle> 
   const menu = initMenu(() => islandRef.current);
   cleanups.push(menu.destroy);
   cleanups.push(initHeader(menu.isOpen));
+  cleanups.push(initCookie());
   cleanups.push(initTransitions());
 
   if (slug === "contact" || slug === "not-found") cleanups.push(initTyped());
-  if (slug === "support" || slug === "pro") cleanups.push(initSupportCopy());
+  if (slug === "support") cleanups.push(initSupportCopy());
 
   await loader.completed;
 

@@ -1,6 +1,7 @@
 import type { PageContentProps, PageModule } from "./renderer";
 import { contactEmail } from "@/components/shop/shop-api";
 import {
+  CookieBar,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -87,7 +88,7 @@ function ContactContent({ t, locale, path, href }: PageContentProps) {
 
       <SiteMenuPanel />
 
-      <SiteMenu locale={locale} active="contact" t={t} href={href} />
+      <SiteMenu active="contact" t={t} href={href} />
 
       <div className="site-container" data-router-wrapper="">
         <main data-router-view="contact" role="main" data-sentences="">
@@ -170,6 +171,7 @@ function ContactContent({ t, locale, path, href }: PageContentProps) {
         </main>
       </div>
 
+      <CookieBar t={t} href={href} />
 
       <SiteFooter t={t} href={href} locale={locale} path={path} />
     </div>

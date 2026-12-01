@@ -30,9 +30,17 @@ import {
   LOCALE_COOKIE,
 } from "../i18n/core.ts";
 
-const PAGES = ["home", "about", "pro", "shop", "account", "privacy", "safety", "terms"].map(name => ({
-  name, path: name === "home" ? "/" : `/${name}/`,
-}));
+const PAGES = [
+  { name: "home", path: "/" },
+  { name: "about", path: "/about/" },
+  { name: "values", path: "/values/" },
+  { name: "contact", path: "/contact/" },
+  { name: "safety", path: "/safety/" },
+  { name: "privacy", path: "/privacy/" },
+  { name: "support", path: "/support/" },
+  { name: "shop", path: "/shop/" },
+  { name: "account", path: "/account/" },
+];
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3111";
 const CYRILLIC = /[\u0400-\u04FF]/;
 const DOT_KEY = /^[a-z][a-z0-9]*(?:\.[a-z0-9-]+)+$/i;
@@ -46,8 +54,6 @@ const T_SOURCE_FILES = [
   "components/pages/privacy.tsx",
   "components/pages/support.tsx",
   "components/pages/shop.tsx",
-  "components/pages/pro.tsx",
-  "components/pages/terms.tsx",
   "components/pages/account.tsx",
   "components/pages/not-found.tsx",
   "components/legacy/SafetyContent.tsx",
