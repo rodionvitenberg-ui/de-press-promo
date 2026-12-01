@@ -27,6 +27,7 @@ export default function AlmanacLayout({ children }: { children: ReactNode }) {
       <link rel="stylesheet" href="/static/css/main.css" />
       <link rel="stylesheet" href="/static/css/depress.css" />
       <div className="page-curtain" aria-hidden="true" />
+      <div className="almanac-oak-bg" aria-hidden="true" />
       <script dangerouslySetInnerHTML={{ __html: ALMANAC_BOOT_SCRIPT }} />
 
       <div className="site-wrapper almanac-site-wrapper">

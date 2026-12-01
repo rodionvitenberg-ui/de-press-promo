@@ -11,6 +11,12 @@ import {
   getEntryElement,
   systemDisplayName,
 } from "@/lib/almanac-meta";
+import {
+  DEFAULT_RUNE_PACK_ID,
+  DEFAULT_TAROT_DECK_ID,
+  runeStoneImageUrl,
+  tarotCardImageUrl,
+} from "@/lib/almanac-decks";
 import CardOrientationToggle from "@/components/almanac/CardOrientationToggle";
 import { appBaseUrl } from "@/components/shop/shop-api";
 
@@ -178,6 +184,7 @@ export default async function MeaningDetailPage({
         </header>
 
         <CardOrientationToggle
+          id={entry.id}
           system={entry.system}
           glyph={entry.glyph}
           nameEn={entry.nameEn}
@@ -271,14 +278,59 @@ export default async function MeaningDetailPage({
                 <a
                   key={item.slug}
                   href={`/meanings/${item.system}/${item.slug}/`}
-                  className="almanac-card"
+                  className={`almanac-card ${
+                    item.system === "tarot"
+                      ? "almanac-card--art"
+                      : item.system === "runes"
+                        ? "almanac-card--rune"
+                        : ""
+                  }`}
                 >
-                  <div className="almanac-card-top">
-                    <span className="almanac-card-glyph">{item.glyph}</span>
-                    <span className="almanac-card-cat">{item.categoryEn}</span>
-                  </div>
-                  <h3 className="almanac-card-title">{item.nameEn}</h3>
-                  <p className="almanac-card-ru">{item.nameRu}</p>
+                  {item.system === "tarot" ? (
+                    <>
+                      <div className="almanac-card-frame almanac-card-frame--native">
+                        <img
+                          src={tarotCardImageUrl(DEFAULT_TAROT_DECK_ID, item.id)}
+                          alt={item.nameEn}
+                          loading="lazy"
+                          decoding="async"
+                          className="almanac-card-img"
+                        />
+                      </div>
+                      <div className="almanac-card-caption">
+                        <h3 className="almanac-card-title">{item.nameEn}</h3>
+                        <p className="almanac-card-ru">{item.nameRu}</p>
+                      </div>
+                    </>
+                  ) : item.system === "runes" ? (
+                    <>
+                      <div className="almanac-rune-stage">
+                        <img
+                          src={runeStoneImageUrl(DEFAULT_RUNE_PACK_ID, item.id)}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="almanac-rune-stone"
+                        />
+                        <span className="almanac-rune-glyph" style={{ color: "#E9D5FF" }}>
+                          {item.glyph}
+                        </span>
+                      </div>
+                      <div className="almanac-card-caption">
+                        <h3 className="almanac-card-title">{item.nameEn}</h3>
+                        <p className="almanac-card-ru">{item.nameRu}</p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="almanac-card-top">
+                        <span className="almanac-card-glyph">{item.glyph}</span>
+                        <span className="almanac-card-cat">{item.categoryEn}</span>
+                      </div>
+                      <h3 className="almanac-card-title">{item.nameEn}</h3>
+                      <p className="almanac-card-ru">{item.nameRu}</p>
+                    </>
+                  )}
                 </a>
               ))}
             </div>
