@@ -3800,29 +3800,30 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
 .almanac-card-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 220 / 360;
   border-radius: 13px;
   overflow: hidden;
-  background: rgba(6, 7, 11, 0.4);
+  background: transparent;
 }
 
 .almanac-card-frame--native {
   background: transparent;
-  overflow: visible;
+  overflow: hidden;
+  border-radius: 8.2% / 5.4%;
 }
 
 .almanac-card-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   display: block;
   border-radius: 13px;
   transition: transform 0.28s ease;
 }
 
 .almanac-card-frame--native .almanac-card-img {
-  object-fit: contain;
-  border-radius: 0;
+  object-fit: fill;
+  border-radius: 8.2% / 5.4%;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48));
 }
 
@@ -3948,7 +3949,7 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
 /* Detail Page Real Card & Rune Preview */
 .almanac-art-preview {
   width: 224px;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 220 / 360;
   border-radius: 18px;
   overflow: hidden;
   cursor: pointer;
@@ -3958,6 +3959,7 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
 
 .almanac-art-preview--native {
   overflow: visible;
+  border-radius: 8.2% / 5.4%;
   box-shadow: none;
   filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.55))
     drop-shadow(0 0 22px var(--tt-accent-glow));
@@ -3974,12 +3976,12 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
 .almanac-art-preview-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   display: block;
 }
 
 .almanac-art-preview--native .almanac-art-preview-img {
-  object-fit: contain;
+  object-fit: fill;
 }
 
 .almanac-rune-preview {
