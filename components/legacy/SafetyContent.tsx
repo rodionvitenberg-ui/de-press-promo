@@ -1,5 +1,6 @@
 import { getTranslator, localePath } from "@/i18n";
 import type { Locale } from "@/i18n/core";
+import { PageAurora, PageBackdrop } from "@/components/pages/shared";
 
 /**
  * Crisis page content, shared by the default (ru) route and /[lang]/safety.
@@ -10,6 +11,8 @@ export function SafetyContent({ locale }: { locale: Locale }) {
   const t = getTranslator(locale);
   return (
     <div className="dp-safety">
+      <PageBackdrop kind="forest" />
+      <PageAurora />
       <main className="dp-safety__inner">
         <p className="dp-safety__tag">{t("safety.hiddenTitle")}</p>
         <h1>{t("safety.nowTitle")}</h1>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Locale } from "@/i18n/core";
 import type { SeoSystem } from "@/lib/seo-meanings";
 import type { AlmanacElement } from "@/lib/almanac-meta";
 import { ELEMENT_META } from "@/lib/almanac-meta";
@@ -11,6 +12,7 @@ import {
   DEFAULT_LENORMAND_PACK_ID,
   DEFAULT_RUNE_PACK_ID,
   DEFAULT_TAROT_DECK_ID,
+  LENORMAND_INSETS,
   readStoredDeck,
   runeStoneImageUrl,
   tarotBackImageUrl,
@@ -18,14 +20,32 @@ import {
   writeStoredDeck,
 } from "@/lib/almanac-decks";
 
+export type CardDetailLabels = {
+  upright: string;
+  reversed: string;
+  merkstave: string;
+  showFace: string;
+  cardBack: string;
+  coreMeaning: string;
+  uprightMeaning: string;
+  keywords: string;
+  combinations: string;
+  timing: string;
+  reflection: string;
+};
+
 type Props = {
+  locale: Locale;
+  labels: CardDetailLabels;
   id: number;
   system: SeoSystem;
   glyph: string;
   nameEn: string;
   nameRu: string;
   categoryEn: string;
+  categoryRu: string;
   element: AlmanacElement | null;
+  elementLabel: string | null;
   primaryEn: string;
   primaryRu: string;
   shadowEn: string;
@@ -43,7 +63,17 @@ type Props = {
 };
 
 export default function CardOrientationToggle(props: Props) {
-  const reversible = Boolean(props.shadowEn);
+  const isRu = props.locale === "ru";
+  const displayName = isRu ? props.nameRu : props.nameEn;
+  const primaryText = isRu ? props.primaryRu : props.primaryEn;
+  const shadowText = isRu ? props.shadowRu : props.shadowEn;
+  const keywords = isRu ? props.keywordsRu : props.keywordsEn;
+  const combinations = isRu ? props.combinationsRu : props.combinationsEn;
+  const timing = isRu ? props.timingRu : props.timingEn;
+  const extraTitle = isRu ? props.extraTitleRu : props.extraTitleEn;
+  const extraText = isRu ? props.extraRu : props.extraEn;
+
+  const reversible = Boolean(shadowText);
   const [reversed, setReversed] = useState(false);
   const [showBack, setShowBack] = useState(false);
   const [isMoonlit, setIsMoonlit] = useState(false);
@@ -80,17 +110,22 @@ export default function CardOrientationToggle(props: Props) {
     writeStoredDeck(props.system, next);
   };
 
-  const reversedLabel = props.system === "runes" ? "MERKSTAVE" : "REVERSED";
+  const reversedLabel =
+    props.system === "runes" ? props.labels.merkstave : props.labels.reversed;
   const elMeta = props.element ? ELEMENT_META[props.element] : null;
   const backUrl =
     props.system === "tarot" ? tarotBackImageUrl(deckId, isMoonlit) : null;
   const activeRuneStyle =
     ALMANAC_RUNE_PACKS.find((p) => p.id === deckId) ?? ALMANAC_RUNE_PACKS[0];
+  const lenormandInset = LENORMAND_INSETS[props.id] ?? {
+    label: props.glyph,
+    isRed: false,
+  };
 
   return (
     <div className="almanac-inspector">
       {/* Inline Deck / Style Selector */}
-      <div className="almanac-detail-decks" role="group" aria-label="Deck selector">
+      <div className="almanac-detail-decks" role="group">
         {props.system === "tarot"
           ? ALMANAC_TAROT_DECKS.map((d) => (
               <button
@@ -127,6 +162,9 @@ export default function CardOrientationToggle(props: Props) {
                   onClick={() => selectDeck(p.id)}
                 >
                   <span>{p.name}</span>
+                  {p.badge ? (
+                    <span className="almanac-deck-tag">{p.badge}</span>
+                  ) : null}
                 </button>
               ))}
       </div>
@@ -143,7 +181,6 @@ export default function CardOrientationToggle(props: Props) {
             }}
             role={backUrl ? "button" : undefined}
             tabIndex={backUrl ? 0 : undefined}
-            title={backUrl ? "Click to flip card back / front" : undefined}
             onKeyDown={(e) => {
               if (backUrl && (e.key === "Enter" || e.key === " ")) {
                 e.preventDefault();
@@ -157,11 +194,7 @@ export default function CardOrientationToggle(props: Props) {
                   ? backUrl
                   : tarotCardImageUrl(deckId, props.id)
               }
-              alt={
-                showBack
-                  ? `${props.nameEn} — card back`
-                  : `${props.nameEn} (${deckId})`
-              }
+              alt={displayName}
               className="almanac-art-preview-img"
             />
           </div>
@@ -171,7 +204,7 @@ export default function CardOrientationToggle(props: Props) {
           >
             <img
               src={runeStoneImageUrl(deckId, props.id)}
-              alt={props.nameEn}
+              alt={displayName}
               className="almanac-rune-preview-stone"
             />
             <span
@@ -183,6 +216,27 @@ export default function CardOrientationToggle(props: Props) {
             >
               {props.glyph}
             </span>
+          </div>
+        ) : deckId === "porcelain_petit" ? (
+          <div className="almanac-porcelain-medallion">
+            <div className="almanac-porcelain-top">
+              <span className="almanac-porcelain-num">
+                {String(props.id).padStart(2, "0")}
+              </span>
+              <span
+                className={`almanac-porcelain-inset ${lenormandInset.isRed ? "is-red" : ""}`}
+              >
+                {lenormandInset.label}
+              </span>
+            </div>
+            <div className="almanac-porcelain-inner">
+              <span
+                className={`almanac-porcelain-ring ${lenormandInset.isRed ? "is-red" : ""}`}
+              >
+                {lenormandInset.label}
+              </span>
+            </div>
+            <span className="almanac-porcelain-title">{displayName}</span>
           </div>
         ) : (
           <div
@@ -197,15 +251,14 @@ export default function CardOrientationToggle(props: Props) {
               {elMeta ? (
                 <img
                   src={elMeta.icon}
-                  alt={elMeta.labelEn}
+                  alt={props.elementLabel ?? elMeta.labelEn}
                   width={34}
                   height={34}
                   className="almanac-medallion-el"
                 />
               ) : null}
               <span className="almanac-medallion-glyph">{props.glyph}</span>
-              <span className="almanac-medallion-name">{props.nameEn}</span>
-              <span className="almanac-medallion-sub">{props.nameRu}</span>
+              <span className="almanac-medallion-name">{displayName}</span>
             </div>
             <span className="almanac-medallion-corner almanac-medallion-corner--br">
               {props.glyph}
@@ -231,7 +284,7 @@ export default function CardOrientationToggle(props: Props) {
                 setShowBack(false);
               }}
             >
-              UPRIGHT
+              {props.labels.upright}
             </button>
             <button
               type="button"
@@ -248,7 +301,7 @@ export default function CardOrientationToggle(props: Props) {
           </div>
         ) : (
           <div className="almanac-orient-static">
-            <span className="almanac-chip is-active">UPRIGHT</span>
+            <span className="almanac-chip is-active">{props.labels.upright}</span>
           </div>
         )}
 
@@ -258,89 +311,70 @@ export default function CardOrientationToggle(props: Props) {
             className={`almanac-chip ${showBack ? "is-active" : ""}`}
             onClick={() => setShowBack((v) => !v)}
           >
-            {showBack ? "SHOW FACE" : "CARD BACK"}
+            {showBack ? props.labels.showFace : props.labels.cardBack}
           </button>
         ) : null}
       </div>
 
-      {/* Core Glass Meaning Panel (both upright & shadow stay in SSR DOM for SEO) */}
+      {/* Core Glass Meaning Panel */}
       <article className="almanac-glass-panel">
         <div
           className={`almanac-meaning-block ${reversed ? "is-dimmed" : "is-primary"}`}
         >
           <p className="almanac-eyebrow">
-            {props.system === "lenormand" ? "CORE MEANING" : "UPRIGHT MEANING"}
+            {props.system === "lenormand"
+              ? props.labels.coreMeaning
+              : props.labels.uprightMeaning}
           </p>
-          <p className="almanac-body">{props.primaryEn}</p>
-          <p className="almanac-body-ru">{props.primaryRu}</p>
+          <p className="almanac-body">{primaryText}</p>
         </div>
 
-        {props.shadowEn ? (
+        {shadowText ? (
           <div
             className={`almanac-meaning-block almanac-meaning-block--shadow ${
               reversed ? "is-primary" : "is-dimmed"
             }`}
           >
             <p className="almanac-eyebrow">{reversedLabel}</p>
-            <p className="almanac-body">{props.shadowEn}</p>
-            <p className="almanac-body-ru">{props.shadowRu}</p>
+            <p className="almanac-body">{shadowText}</p>
           </div>
         ) : null}
 
         <div className="almanac-panel-divider" />
 
         <div className="almanac-meta-block">
-          <p className="almanac-eyebrow">KEYWORDS</p>
+          <p className="almanac-eyebrow">{props.labels.keywords}</p>
           <p className="almanac-keywords">
-            {props.keywordsEn.map((k) => k.toUpperCase()).join(" · ")}
+            {keywords.map((k) => k.toUpperCase()).join(" · ")}
           </p>
-          {props.keywordsRu.length > 0 ? (
-            <p className="almanac-keywords-ru">
-              {props.keywordsRu.join(" · ")}
-            </p>
-          ) : null}
         </div>
 
-        {props.combinationsEn.length > 0 ? (
+        {combinations.length > 0 ? (
           <div className="almanac-meta-block">
-            <p className="almanac-eyebrow">COMBINATIONS</p>
+            <p className="almanac-eyebrow">{props.labels.combinations}</p>
             <ul className="almanac-combos">
-              {props.combinationsEn.map((combo, i) => (
+              {combinations.map((combo) => (
                 <li key={combo}>
                   <span>{combo}</span>
-                  {props.combinationsRu[i] ? (
-                    <span className="almanac-combo-ru">
-                      {" "}
-                      — {props.combinationsRu[i]}
-                    </span>
-                  ) : null}
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
 
-        {props.timingEn ? (
+        {timing ? (
           <div className="almanac-meta-block">
-            <p className="almanac-eyebrow">TIMING</p>
-            <p className="almanac-body">
-              {props.timingEn}
-              {props.timingRu ? ` · ${props.timingRu}` : ""}
-            </p>
+            <p className="almanac-eyebrow">{props.labels.timing}</p>
+            <p className="almanac-body">{timing}</p>
           </div>
         ) : null}
 
-        {props.extraEn ? (
+        {extraText ? (
           <div className="almanac-reflection-block">
             <p className="almanac-eyebrow">
-              {props.extraTitleEn || "THE QUESTION TO SIT WITH"}
+              {extraTitle || props.labels.reflection}
             </p>
-            <blockquote className="almanac-reflection">
-              {props.extraEn}
-            </blockquote>
-            {props.extraRu ? (
-              <p className="almanac-reflection-ru">{props.extraRu}</p>
-            ) : null}
+            <blockquote className="almanac-reflection">{extraText}</blockquote>
           </div>
         ) : null}
       </article>

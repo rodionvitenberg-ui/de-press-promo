@@ -30,7 +30,7 @@ export function SiteHeader({ t, href }: SharedProps) {
       <div className="site-header-title">
         <a href={href("/")} className="site-header-logo" title={t("shared.backHomeTitle")}>
           {" "}
-          <span className="dp-logo">Tarot Tree</span>{" "}
+          <span className="dp-logo">Tarot Tales</span>{" "}
         </a>
       </div>
 
@@ -54,6 +54,29 @@ export function SiteHeader({ t, href }: SharedProps) {
       </a>
 
       <div className="site-header-controls">
+        <a
+          href={href("/account/")}
+          className="site-header-account"
+          title={t("shared.menu.account")}
+          aria-label={t("shared.menu.account")}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span className="site-header-account-label">
+            {t("shared.menu.account")}
+          </span>
+        </a>
+
         <button type="button" className="site-header-button" title={t("shared.menu.open")}>
           <span className="u-visually-hidden">{t("shared.menu.open")}</span>{" "}
           <span className="button-bar button-bar--1" />{" "}
@@ -135,6 +158,24 @@ export function SceneRoot() {
   );
 }
 
+export function PageBackdrop({ kind }: { kind: "forest" | "oak" }) {
+  return (
+    <div
+      className={`tt-page-bg tt-page-bg--${kind}`}
+      aria-hidden="true"
+    />
+  );
+}
+
+export function PageAurora({ side = "right" }: { side?: "right" | "left" }) {
+  return (
+    <div
+      className={`tt-page-cloud tt-page-cloud--${side}`}
+      aria-hidden="true"
+    />
+  );
+}
+
 export function SiteMenuBack() {
   return (
     <>
@@ -144,12 +185,7 @@ export function SiteMenuBack() {
         <source data-srcset="/static/assets/images/menu/background-l.png" media="(max-width: 1030px)" />
         <img data-src="/static/assets/images/menu/background-xl.png" className="js-lazy" alt="" />
       </picture>
-      <picture className="site-menu-aurora">
-        <source data-srcset="/static/assets/images/decorations/aurora-xxs.png" media="(max-width: 450px)" />
-        <source data-srcset="/static/assets/images/decorations/aurora-m.png" media="(max-width: 815px)" />
-        <source data-srcset="/static/assets/images/decorations/aurora-l.png" media="(max-width: 1030px)" />
-        <img data-src="/static/assets/images/decorations/aurora-xl.png" className="js-lazy" alt="" />
-      </picture>
+      <div className="site-menu-aurora" aria-hidden="true" />
     </>
   );
 }
@@ -161,9 +197,7 @@ export function SiteMenuPanel() {
 const MENU_ITEMS = [
   { key: "home", bare: "/", label: "shared.menu.home" },
   { key: "about", bare: "/about/", label: "shared.menu.about" },
-  { key: "account", bare: "/account/", label: "shared.menu.account" },
   { key: "almanac", bare: "/meanings/", label: "shared.menu.almanac" },
-  { key: "shop", bare: "/shop/", label: "shared.menu.shop" },
   { key: "contact", bare: "/contact/", label: "shared.menu.contact" },
 ];
 

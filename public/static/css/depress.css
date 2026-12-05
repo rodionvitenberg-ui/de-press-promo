@@ -1,5 +1,5 @@
 /*
- * Tarot Tree promo overrides — loaded AFTER main.css via <link> (never via bundler).
+ * Tarot Tales promo overrides — loaded AFTER main.css via <link> (never via bundler).
  * main.css remains untouched; all product styling, Dual Dark Sanctuary theme tokens
  * (Twilight & Moonlit Night from /lib/design_system/taro_tokens.dart), preloader,
  * consolidated pages, and Almanac UI live here.
@@ -106,12 +106,22 @@
   --tt-el-earth: #34d399;
 }
 
-/* Global Dual Dark Sanctuary base overrides (over main.css #0c101b) */
-html,
-body {
+/* Global Dual Dark Sanctuary base overrides (over main.css #0c101b).
+   html owns the solid canvas fallback; body stays transparent so fixed
+   forest/oak backdrops (z -3), ambient glows (z -2), aurora clouds (z -1),
+   and the 3D island canvas (z 0..1) are never swallowed behind body. */
+html {
   background-color: var(--tt-bg);
   color: var(--tt-text);
   transition: background-color 0.26s ease, color 0.26s ease;
+}
+
+body {
+  background-color: transparent !important;
+  color: var(--tt-text);
+  font-family: "Allo", "Plus Jakarta Sans", "Inter", "Roboto", "Fira Sans", sans-serif;
+  font-optical-sizing: auto;
+  transition: color 0.26s ease;
 }
 
 .page-curtain {
@@ -527,24 +537,44 @@ body {
   margin-top: 35px;
 }
 
-/* Scene layering mirrors about: the island stays behind the content column
-   in the hero and slides away behind it on scroll. */
+/* Scene layering: keep the 3D island visible above the forest/oak backdrop
+   and aurora cloud, sitting gently behind the readable content column on
+   Account / About / Privacy / Terms, and centered vertically on all screens. */
+.scene-root-inner {
+  top: 50% !important;
+  -webkit-transform: translateY(-50%) !important;
+  transform: translateY(-50%) !important;
+}
+
+:not(.menu-open) [data-page="about"] .scene-root-inner,
 :not(.menu-open) [data-page="privacy"] .scene-root-inner,
 :not(.menu-open) [data-page="terms"] .scene-root-inner,
 :not(.menu-open) [data-page="pro"] .scene-root-inner,
 :not(.menu-open) [data-page="shop"] .scene-root-inner,
-:not(.menu-open) [data-page="account"] .scene-root-inner {
-  z-index: -1;
+:not(.menu-open) [data-page="account"] .scene-root-inner,
+:not(.menu-open) [data-page="support"] .scene-root-inner {
+  z-index: 0 !important;
 }
 
-@media (max-width: 64.365em) {
-  :not(.menu-open) [data-page="privacy"] .scene-root-inner,
-  :not(.menu-open) [data-page="terms"] .scene-root-inner,
-  :not(.menu-open) [data-page="pro"] .scene-root-inner,
-  :not(.menu-open) [data-page="shop"] .scene-root-inner,
-  :not(.menu-open) [data-page="account"] .scene-root-inner {
-    z-index: 0;
-  }
+:not(.menu-open) [data-page="about"] .site-container,
+:not(.menu-open) [data-page="privacy"] .site-container,
+:not(.menu-open) [data-page="terms"] .site-container,
+:not(.menu-open) [data-page="pro"] .site-container,
+:not(.menu-open) [data-page="shop"] .site-container,
+:not(.menu-open) [data-page="account"] .site-container,
+:not(.menu-open) [data-page="support"] .site-container {
+  position: relative;
+  z-index: 2;
+}
+
+.menu-close .scene-root,
+.menu-open .scene-root {
+  z-index: 992 !important;
+}
+
+.menu-close .scene-root-inner,
+.menu-open .scene-root-inner {
+  z-index: 992 !important;
 }
 
 /* ==========================================================================
@@ -562,9 +592,8 @@ body {
   display: none !important;
 }
 
-/* 2) fixed ambient layer: Dual Dark Sanctuary vertical dusk gradient +
-      ambient radial glows (exact TaroDuskBackground parity, under all content;
-      body:after is site grain at z 1100; the island canvas sits at z 991) */
+/* 2) fixed ambient layer: subtle upper Dual Dark Sanctuary ambient glow over the
+      theme-aware forest/oak backdrop (no bottom haze before the footer) */
 body::before {
   content: "";
   position: fixed;
@@ -584,42 +613,18 @@ body::before {
       48% 36% at 14% 52%,
       var(--tt-glow-mid),
       transparent 100%
-    ),
-    radial-gradient(
-      64% 38% at 28% 92%,
-      var(--tt-glow-bottom),
-      transparent 100%
-    ),
-    linear-gradient(
-      180deg,
-      var(--tt-bg) 0%,
-      var(--tt-dusk-mid) 52%,
-      var(--tt-dusk-horizon) 100%
     );
   transition: background 0.26s ease;
 }
 
-/* 3) the last section owns the horizon: dawn/lantern glow behind the ground fade */
+/* 3) Remove both the solid #0c101b bottom darkening (.home-about:after) and
+      the bottom radial haze (.home-about::before) before the footer on Home
+      so the forest backdrop flows cleanly into the footer in both themes. */
+.home-about::after,
 .home-about::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      60% 34% at 46% 100%,
-      var(--tt-glow-bottom),
-      transparent 100%
-    ),
-    radial-gradient(
-      95% 55% at 50% 115%,
-      var(--tt-glow-mid),
-      transparent 75%
-    );
+  display: none !important;
+  content: none !important;
+  background: none !important;
 }
 
 /* --- home: «Так это устроено» — чуть ближе к кейсам ------------------------
@@ -635,16 +640,15 @@ body::before {
 }
 
 /* ==========================================================================
-   REBRAND TYPOGRAPHY — family remap.
+   REBRAND TYPOGRAPHY — family remap (1:1 with Flutter AppTypography).
    This file loads after main.css, so re-declaring the same families wins:
-     "GT Sectra Display" -> Playfair Display (display serif: home hero, …)
-     "Gilroy"            -> Fira Sans (headings / UI)
-     "Heebo"             -> Fira Sans (body)
-   Every existing rule keeps working — zero selector overrides.
-   Rollback: delete this block (original @font-face stay untouched in main.css).
+     "GT Sectra Display" -> Playfair Display (display serif — PRESERVED everywhere)
+     "Allo"              -> Allo 1.0.3 Variable Friendly (wght 100..900, opsz 9..32) + Obliques
+     "Gilroy"            -> Allo 1.0.3 (Latin/symbols) + cohesive sans fallback
+     "Heebo"             -> Allo 1.0.3 (Latin/symbols) + cohesive sans fallback
    ========================================================================== */
 
-/* --- GT Sectra Display -> Playfair Display (variable 400–900) --- */
+/* --- GT Sectra Display -> Playfair Display (variable 400–900, preserved) --- */
 @font-face {
   font-family: "GT Sectra Display";
   font-style: normal;
@@ -665,16 +669,56 @@ body::before {
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-/* --- Gilroy -> Fira Sans --- */
+/* --- Allo 1.0.3 (canonical app sans-serif: variable upright + true Obliques) --- */
+@font-face {
+  font-family: "Allo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/AlloVariableFriendly.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Allo";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/Allo-Oblique.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Allo";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/Allo-MediumOblique.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Allo";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/Allo-BoldOblique.woff2") format("woff2");
+}
+
+/* --- Gilroy -> Allo 1.0.3 (with bundled Cyrillic fallback for legacy main.css rules) --- */
 @font-face {
   font-family: "Gilroy";
   font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/AlloVariableFriendly.woff2") format("woff2");
+  unicode-range: U+0000-02FF, U+1E00-27FF, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url("../assets/fonts/FiraSans-400-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
+  src: url("../assets/fonts/Allo-Oblique.woff2") format("woff2");
+  unicode-range: U+0000-02FF, U+1E00-27FF, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -691,30 +735,8 @@ body::before {
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("../assets/fonts/FiraSans-500-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
-}
-
-@font-face {
-  font-family: "Gilroy";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
   src: url("../assets/fonts/FiraSans-500-cyrillic.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-
-@font-face {
-  font-family: "Gilroy";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("../assets/fonts/FiraSans-700-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
 }
 
 @font-face {
@@ -726,56 +748,41 @@ body::before {
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-/* --- Heebo -> Fira Sans (100 and 300 map onto the Light 300 file) --- */
+/* --- Heebo -> Allo 1.0.3 (with bundled Cyrillic fallback for legacy main.css rules) --- */
 @font-face {
   font-family: "Heebo";
   font-style: normal;
-  font-weight: 100;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("../assets/fonts/FiraSans-300-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
+  src: url("../assets/fonts/AlloVariableFriendly.woff2") format("woff2");
+  unicode-range: U+0000-02FF, U+1E00-27FF, U+FEFF, U+FFFD;
 }
 
 @font-face {
   font-family: "Heebo";
-  font-style: normal;
-  font-weight: 100;
-  font-display: swap;
-  src: url("../assets/fonts/FiraSans-300-cyrillic.woff2") format("woff2");
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-
-@font-face {
-  font-family: "Heebo";
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url("../assets/fonts/FiraSans-300-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
-}
-
-@font-face {
-  font-family: "Heebo";
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url("../assets/fonts/FiraSans-300-cyrillic.woff2") format("woff2");
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-
-@font-face {
-  font-family: "Heebo";
-  font-style: normal;
+  font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url("../assets/fonts/FiraSans-400-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
+  src: url("../assets/fonts/Allo-Oblique.woff2") format("woff2");
+  unicode-range: U+0000-02FF, U+1E00-27FF, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Heebo";
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+  src: url("../assets/fonts/FiraSans-300-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Heebo";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("../assets/fonts/FiraSans-300-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
 @font-face {
@@ -792,17 +799,6 @@ body::before {
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("../assets/fonts/FiraSans-500-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
-}
-
-@font-face {
-  font-family: "Heebo";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
   src: url("../assets/fonts/FiraSans-500-cyrillic.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
@@ -812,14 +808,40 @@ body::before {
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("../assets/fonts/FiraSans-700-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
+  src: url("../assets/fonts/FiraSans-700-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/* --- Fira Sans -> Allo 1.0.3 (keeps bundled Cyrillic glyphs as seamless fallback) --- */
+@font-face {
+  font-family: "Fira Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/AlloVariableFriendly.woff2") format("woff2");
+  unicode-range: U+0000-02FF, U+1E00-27FF, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Heebo";
+  font-family: "Fira Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/FiraSans-400-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Fira Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/FiraSans-500-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Fira Sans";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -1537,47 +1559,123 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
   border: 1px solid rgba(160, 168, 220, 0.2);
 }
 
-/* Scene layering mirrors privacy: the island stays behind the content column
-   in the hero and slides away behind it on scroll. */
-:not(.menu-open) [data-page="support"] .scene-root-inner {
+/* Support scene layering is unified with account/about/privacy above. */
+
+/* --- UI-6: тематические облака, закреплённые на фоне (Twilight / Moonlit Night) --- */
+
+.tt-page-cloud {
+  position: fixed;
+  inset: 0;
   z-index: -1;
-}
-
-@media (max-width: 64.365em) {
-  :not(.menu-open) [data-page="support"] .scene-root-inner {
-    z-index: 0;
-  }
-}
-
-/* --- UI-6: северное сияние — аврора-слой сверху справа (home + меню) ---------
-   PNG-градиенты about/contact перекрашены под aurora borealis (пурпурная
-   кромка сверху → бирюза → зелёные шторы снизу, тёмно-навий небосвод и
-   полупрозрачные края сохранены). Тот же набор (decorations/aurora-*.png —
-   перекрашенный about) добавлен слоем сверху справа на главную и в меню
-   (виден при menu-open/menu-close, поверх .site-menu-back z 990, под
-   .site-menu-panel z 999). Слой декоративный: pointer-events: none. */
-
-[data-router-view="home"] .home-aurora {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: -2;
   pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.94;
+  background-repeat: no-repeat;
+  background-size: auto;
+  transition: background-image 0.28s ease, opacity 0.28s ease;
+}
+
+.tt-page-cloud--right {
+  background-position: right top;
+  background-image: url("/static/assets/images/clouds/cloud-right-twilight-xl.webp");
+}
+
+:root[data-sanctuary="moonlit"] .tt-page-cloud--right {
+  background-image: url("/static/assets/images/clouds/cloud-right-moonlit-xl.webp");
+}
+
+.tt-page-cloud--left {
+  background-position: left top;
+  background-image: url("/static/assets/images/clouds/cloud-left-twilight-xl.webp");
+}
+
+:root[data-sanctuary="moonlit"] .tt-page-cloud--left {
+  background-image: url("/static/assets/images/clouds/cloud-left-moonlit-xl.webp");
 }
 
 .site-menu-aurora {
   position: fixed;
-  top: 0;
-  right: 0;
+  inset: 0;
   z-index: 991;
   pointer-events: none;
-  transition: opacity 0s;
+  mix-blend-mode: screen;
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: auto;
+  background-image: url("/static/assets/images/clouds/cloud-right-twilight-xl.webp");
+  transition: opacity 0s, background-image 0.28s ease;
   opacity: 0;
+}
+
+:root[data-sanctuary="moonlit"] .site-menu-aurora {
+  background-image: url("/static/assets/images/clouds/cloud-right-moonlit-xl.webp");
 }
 
 .menu-close .site-menu-aurora,
 .menu-open .site-menu-aurora {
-  opacity: 1;
+  opacity: 0.94;
+}
+
+@media (max-width: 1030px) {
+  .tt-page-cloud--right,
+  .site-menu-aurora {
+    background-image: url("/static/assets/images/clouds/cloud-right-twilight-l.webp");
+  }
+  :root[data-sanctuary="moonlit"] .tt-page-cloud--right,
+  :root[data-sanctuary="moonlit"] .site-menu-aurora {
+    background-image: url("/static/assets/images/clouds/cloud-right-moonlit-l.webp");
+  }
+  .tt-page-cloud--left {
+    background-image: url("/static/assets/images/clouds/cloud-left-twilight-l.webp");
+  }
+  :root[data-sanctuary="moonlit"] .tt-page-cloud--left {
+    background-image: url("/static/assets/images/clouds/cloud-left-moonlit-l.webp");
+  }
+}
+
+@media (max-width: 815px) {
+  .tt-page-cloud--right,
+  .site-menu-aurora {
+    background-image: url("/static/assets/images/clouds/cloud-right-twilight-m.webp");
+  }
+  :root[data-sanctuary="moonlit"] .tt-page-cloud--right,
+  :root[data-sanctuary="moonlit"] .site-menu-aurora {
+    background-image: url("/static/assets/images/clouds/cloud-right-moonlit-m.webp");
+  }
+  .tt-page-cloud--left {
+    background-image: url("/static/assets/images/clouds/cloud-left-twilight-m.webp");
+  }
+  :root[data-sanctuary="moonlit"] .tt-page-cloud--left {
+    background-image: url("/static/assets/images/clouds/cloud-left-moonlit-m.webp");
+  }
+}
+
+@media (max-width: 450px) {
+  .tt-page-cloud--right,
+  .site-menu-aurora {
+    background-image: url("/static/assets/images/clouds/cloud-right-twilight-xxs.webp");
+    background-size: 100% auto;
+  }
+  :root[data-sanctuary="moonlit"] .tt-page-cloud--right,
+  :root[data-sanctuary="moonlit"] .site-menu-aurora {
+    background-image: url("/static/assets/images/clouds/cloud-right-moonlit-xxs.webp");
+  }
+  .tt-page-cloud--left {
+    background-image: url("/static/assets/images/clouds/cloud-left-twilight-xxs.webp");
+    background-size: 100% auto;
+  }
+  :root[data-sanctuary="moonlit"] .tt-page-cloud--left {
+    background-image: url("/static/assets/images/clouds/cloud-left-moonlit-xxs.webp");
+  }
+}
+
+/* --- 3D-сцена активна (объёмная карта Таро «Звезда»), старые 2D PNG-заглушки дерева скрыты --- */
+.disable-scene .site-menu:after,
+.disable-scene [data-router-view="home"]:before,
+.disable-scene [data-router-view="about"]:before,
+.disable-scene [data-router-view="careers"]:before {
+  content: none !important;
+  display: none !important;
 }
 
 /* --- мобильное меню: блок пунктов выше + остров дальше (фидбек с устройства) --
@@ -1724,7 +1822,7 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
 
 /* ==========================================================================
    Shop & Account (/shop/ & /account/) — digital boutique & library in the
-   exact Tarot Tree promo aesthetic (Playfair Display + Fira Sans + dark glass).
+   exact Tarot Tales promo aesthetic (Playfair Display + Fira Sans + dark glass).
    ========================================================================== */
 
 [data-router-view="shop"],
@@ -2670,7 +2768,7 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
 
 .about-value-title {
   margin: 0 0 10px;
-  font-family: Gilroy, "Fira Sans", sans-serif;
+  font-family: "Allo", "Plus Jakarta Sans", "Inter", "Roboto", "Fira Sans", sans-serif;
   font-size: 1.18rem;
   font-weight: 600;
   line-height: 1.3;
@@ -3271,7 +3369,7 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
 
 .almanac-card-title {
   margin: 0 0 3px;
-  font-family: Gilroy, "Fira Sans", sans-serif;
+  font-family: "Allo", "Plus Jakarta Sans", "Inter", "Roboto", "Fira Sans", sans-serif;
   font-size: 0.98rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -4027,4 +4125,409 @@ html.disable-motion.no-touchevents .home-cases-scene:not(.is-visible) .home-case
   .almanac-art-preview {
     width: 196px;
   }
+}
+
+/* ==========================================================================
+   HEADER ACCOUNT BUTTON (moved out of burger menu into top header controls)
+   ========================================================================== */
+
+.site-header-account {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--tt-border);
+  background: var(--tt-surface-soft);
+  color: var(--tt-text);
+  font-family: "Allo", "Plus Jakarta Sans", "Inter", "Roboto", "Fira Sans", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.18s ease;
+}
+
+.site-header-account svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: block;
+  color: var(--tt-accent-soft);
+}
+
+.site-header-account:hover,
+.site-header-account:focus-visible {
+  border-color: var(--tt-accent-outline);
+  background: var(--tt-accent-fill-subtle);
+  color: var(--tt-text);
+  box-shadow: 0 0 16px var(--tt-accent-glow);
+}
+
+.site-header-account:active {
+  transform: scale(0.96);
+}
+
+.site-header-account:focus-visible {
+  outline: 2px solid var(--tt-accent-soft);
+  outline-offset: 2px;
+}
+
+@media (max-width: 47.99em) {
+  .site-header-account {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .site-header-account-label {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   THEME-AWARE FOREST & OAK PAGE BACKDROPS + MENU OAK BACKDROP
+   Home / About / Account / Privacy / Terms / Safety -> Forest
+   Contact / 404 / Almanac / Burger Menu             -> Oak
+   ========================================================================== */
+
+.tt-page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center 22%;
+  background-repeat: no-repeat;
+  transition: background-image 0.26s ease;
+}
+
+.tt-page-bg--forest {
+  background-image: url("/static/assets/images/almanac/forest-desktop.webp");
+}
+
+:root[data-sanctuary="moonlit"] .tt-page-bg--forest {
+  background-image: url("/static/assets/images/almanac/forest-night-desktop.webp");
+}
+
+.tt-page-bg--oak {
+  background-image: url("/static/assets/images/almanac/oak-desktop.webp");
+}
+
+:root[data-sanctuary="moonlit"] .tt-page-bg--oak {
+  background-image: url("/static/assets/images/almanac/oak-night-desktop.webp");
+}
+
+@media (max-width: 47.99em) {
+  .tt-page-bg--forest {
+    background-image: url("/static/assets/images/almanac/forest-mobile.webp");
+    background-position: center top;
+  }
+  :root[data-sanctuary="moonlit"] .tt-page-bg--forest {
+    background-image: url("/static/assets/images/almanac/forest-night-mobile.webp");
+  }
+  .tt-page-bg--oak {
+    background-image: url("/static/assets/images/almanac/oak-mobile.webp");
+    background-position: center top;
+  }
+  :root[data-sanctuary="moonlit"] .tt-page-bg--oak {
+    background-image: url("/static/assets/images/almanac/oak-night-mobile.webp");
+  }
+}
+
+.tt-page-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 23, 37, 0.5) 0%,
+    rgba(21, 23, 37, 0.4) 48%,
+    rgba(21, 23, 37, 0.4) 78%,
+    rgba(21, 23, 37, 0.48) 100%
+  );
+  transition: background 0.26s ease;
+}
+
+:root[data-sanctuary="moonlit"] .tt-page-bg::after {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 7, 11, 0.46) 0%,
+    rgba(6, 7, 11, 0.32) 48%,
+    rgba(6, 7, 11, 0.3) 78%,
+    rgba(6, 7, 11, 0.44) 100%
+  );
+}
+
+/* Burger menu fullscreen oak backdrop (reactive to Twilight / Moonlit Night) */
+.site-menu-back {
+  background-color: var(--tt-menu-bg);
+  background-image: url("/static/assets/images/almanac/oak-desktop.webp");
+  background-size: cover;
+  background-position: center 22%;
+  background-repeat: no-repeat;
+  transition: opacity 0s, background-image 0.26s ease;
+}
+
+:root[data-sanctuary="moonlit"] .site-menu-back {
+  background-image: url("/static/assets/images/almanac/oak-night-desktop.webp");
+}
+
+@media (max-width: 47.99em) {
+  .site-menu-back {
+    background-image: url("/static/assets/images/almanac/oak-mobile.webp");
+    background-position: center top;
+  }
+  :root[data-sanctuary="moonlit"] .site-menu-back {
+    background-image: url("/static/assets/images/almanac/oak-night-mobile.webp");
+  }
+}
+
+.site-menu-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 23, 37, 0.62) 0%,
+    rgba(21, 23, 37, 0.48) 50%,
+    rgba(21, 23, 37, 0.72) 100%
+  );
+}
+
+:root[data-sanctuary="moonlit"] .site-menu-back::after {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 7, 11, 0.58) 0%,
+    rgba(6, 7, 11, 0.42) 50%,
+    rgba(6, 7, 11, 0.7) 100%
+  );
+}
+
+/* Let the full-bleed forest/oak backdrop breathe seamlessly into the footer */
+.site-footer {
+  position: relative;
+  z-index: 2;
+  background-color: transparent !important;
+}
+
+/* ==========================================================================
+   ALMANAC TOP-LEVEL MODE SWITCHER (COLLECTIONS / SHOP)
+   ========================================================================== */
+
+.almanac-mode-bar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.almanac-mode-switcher {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(150px, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--tt-border-strong);
+  background: var(--tt-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+}
+
+.almanac-mode-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tt-text-secondary);
+  font-family: "Allo", "Plus Jakarta Sans", "Inter", "Roboto", "Fira Sans", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.almanac-mode-btn:hover {
+  color: var(--tt-text);
+}
+
+.almanac-mode-btn.is-active {
+  background: var(--tt-btn-primary-bg);
+  border-color: var(--tt-btn-primary-border);
+  color: var(--tt-btn-primary-text);
+  box-shadow: 0 0 22px var(--tt-accent-glow);
+}
+
+.almanac-shop-panel {
+  margin-top: 8px;
+}
+
+@media (max-width: 47.99em) {
+  .almanac-mode-switcher {
+    width: 100%;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .almanac-mode-btn {
+    padding: 10px 12px;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* ==========================================================================
+   NEW WHITE PORCELAIN PETIT LENORMAND DECK (1:1 app LenormandCard3DWidget)
+   ========================================================================== */
+
+.almanac-card--porcelain {
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.almanac-card--porcelain:hover .almanac-porcelain-plate {
+  transform: translateY(-4px);
+  box-shadow:
+    0 18px 34px rgba(0, 0, 0, 0.45),
+    0 0 20px var(--tt-accent-glow);
+}
+
+.almanac-porcelain-plate {
+  aspect-ratio: 220 / 360;
+  width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff 0%, #f6f4ee 100%);
+  border: 1px solid rgba(30, 34, 45, 0.16);
+  padding: 7.5% 8% 6%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5%;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+  color: #1a1d26;
+}
+
+.almanac-porcelain-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Allo", "Plus Jakarta Sans", "Inter", "Roboto", "Fira Sans", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.almanac-porcelain-num {
+  color: #1e222d;
+}
+
+.almanac-porcelain-inset {
+  color: #1e222d;
+}
+
+.almanac-porcelain-inset.is-red {
+  color: #b33a46;
+}
+
+.almanac-porcelain-inner {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fcfbf8;
+  border: 1px solid rgba(30, 34, 45, 0.14);
+  border-radius: 8px;
+  padding: 10%;
+}
+
+.almanac-porcelain-ring {
+  width: 68%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 34, 45, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "GT Sectra Display", "Playfair Display", Georgia, serif;
+  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #1e222d;
+}
+
+.almanac-porcelain-ring.is-red {
+  color: #b33a46;
+}
+
+.almanac-porcelain-title {
+  text-align: center;
+  font-family: "GT Sectra Display", "Playfair Display", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #1a1d26;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.almanac-porcelain-medallion {
+  width: 220px;
+  aspect-ratio: 220 / 360;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff 0%, #f6f4ee 100%);
+  border: 1px solid rgba(30, 34, 45, 0.16);
+  padding: 16px 15px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow:
+    0 22px 44px rgba(0, 0, 0, 0.5),
+    0 0 26px var(--tt-accent-glow);
+  color: #1a1d26;
+}
+
+.almanac-porcelain-medallion .almanac-porcelain-top {
+  font-size: 0.95rem;
+}
+
+.almanac-porcelain-medallion .almanac-porcelain-ring {
+  width: 118px;
+  font-size: 2.35rem;
+}
+
+.almanac-porcelain-medallion .almanac-porcelain-title {
+  font-size: 1rem;
+  letter-spacing: 0.1em;
 }

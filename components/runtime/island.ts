@@ -56,6 +56,7 @@ export class Island {
   private raf = 0;
   private tweens: TweenHandle[] = [];
   private bound = false;
+  private resizeObserver: ResizeObserver | null = null;
 
   private readonly onScrollBound = () => this.onScroll();
   private readonly onResizeBound = () => this.onResize();
@@ -223,17 +224,34 @@ export class Island {
     }
   }
 
-  /** Legacy `onScroll` — exact KEYPOINTS interpolation. */
+  /** Legacy `onScroll` — smooth KEYPOINTS interpolation across full page scroll. */
   onScroll(): void {
-    if (!this.keypoints) return;
+    if (!this.keypoints || this.keypoints.length === 0) return;
 
-    const S = window.pageYOffset;
+    const maxScroll = Math.max(1, this.pageHeight - window.innerHeight);
+    const S = Math.max(0, Math.min(window.pageYOffset, maxScroll));
+
+    // Keep the 3D island visible across the entire scroll range when no
+    // keypoint explicitly hides it.
+    if (!this.visible) {
+      this.visible = true;
+      this.scene.classList.add("is-visible");
+    }
+
+    const first = this.keypoints[0];
+    const last = this.keypoints[this.keypoints.length - 1];
+    const firstTop = first.top ?? 0;
+    if (S <= firstTop) {
+      this.animationProgress.value = first.value;
+      return;
+    }
+
     for (let i = 0; i < this.keypoints.length; i++) {
       const PA = this.keypoints[i];
       const PB = this.keypoints[i + 1];
 
       const TA = PA.top ?? 0;
-      const TB = PB ? (PB.top ?? 0) : this.pageHeight - window.innerHeight;
+      const TB = PB ? (PB.top ?? maxScroll) : maxScroll;
       const VA = PA.value;
       const VB = PB ? PB.value : VA;
 
@@ -252,11 +270,15 @@ export class Island {
           this.scene.classList.add("is-visible");
         }
 
-        const N = Math.min(P / D, 1);
+        const N = D > 0 ? Math.max(0, Math.min(P / D, 1)) : 1;
         const A = lerp(VA, VB, N);
         this.animationProgress.value = A;
+        return;
       }
     }
+
+    // Past the last keypoint — hold final pose cleanly without hiding.
+    this.animationProgress.value = last.value;
   }
 
   /** Legacy `onResize` — page height + keypoint anchors. */
@@ -271,7 +293,16 @@ export class Island {
     );
 
     if (!this.keypoints) return;
+    const maxScroll = Math.max(1, this.pageHeight - window.innerHeight);
     for (const point of this.keypoints) {
+      if (point.element === ".ruler--top") {
+        point.top = 0;
+        continue;
+      }
+      if (point.element === ".ruler--bottom") {
+        point.top = maxScroll;
+        continue;
+      }
       const el = document.querySelector(point.element);
       if (!el) continue;
       const offset = point.offset || 0;
@@ -293,10 +324,17 @@ export class Island {
   private bindListeners(): void {
     if (this.bound) return;
     this.bound = true;
-    window.addEventListener("scroll", this.onScrollBound);
+    window.addEventListener("scroll", this.onScrollBound, { passive: true });
     window.addEventListener("resize", this.onResizeBound);
     if (!this.touch) {
       window.addEventListener("mousemove", this.onMoveBound);
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.onResize();
+        this.onScroll();
+      });
+      this.resizeObserver.observe(document.body);
     }
   }
 
@@ -314,6 +352,8 @@ export class Island {
     this.tweens = [];
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     window.removeEventListener("scroll", this.onScrollBound);
     window.removeEventListener("resize", this.onResizeBound);
     window.removeEventListener("mousemove", this.onMoveBound);

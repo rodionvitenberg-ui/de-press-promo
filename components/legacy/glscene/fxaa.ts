@@ -78,7 +78,13 @@ void main() {
 
     float conditional = or(when_lt(lumaB, lumaMin), when_gt(lumaB,lumaMax));
 
-    gl_FragColor = mix( rgbB, rgbA, conditional);
+    vec4 blended = mix( rgbB, rgbA, conditional);
+    vec3 srgb = mix(
+      pow(max(blended.rgb, vec3(0.0)), vec3(0.41666)) * 1.055 - vec3(0.055),
+      blended.rgb * 12.92,
+      vec3(lessThanEqual(blended.rgb, vec3(0.0031308)))
+    );
+    gl_FragColor = vec4(srgb, blended.a);
 
 }
 `;

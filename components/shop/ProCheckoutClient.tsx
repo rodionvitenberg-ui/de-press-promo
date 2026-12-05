@@ -20,9 +20,6 @@ export type ProCheckoutLabels = {
   evolvingNote: string;
   earlyBadge: string;
   slotsRemaining: string;
-  starterTitle: string;
-  starterPeriod: string;
-  starterBadge: string;
   monthlyTitle: string;
   monthlyPeriod: string;
   monthlyBadge: string;
@@ -30,7 +27,6 @@ export type ProCheckoutLabels = {
   annualPeriod: string;
   annualBadge: string;
   tierFree: string;
-  tierStarter: string;
   tierPro: string;
   matrixFeature: string;
   matrixCore: string;
@@ -79,6 +75,16 @@ export type ProCheckoutLabels = {
   privacyLabel: string;
   invalidEmail: string;
   invalidTx: string;
+  railCard: string;
+  railLava: string;
+  checkoutError: string;
+  confirmingTitle: string;
+  confirmingBody: string;
+  copyReceipt: string;
+  saveReceiptHint: string;
+  openWallet: string;
+  copyAmount: string;
+  copyMemo: string;
 };
 
 const PENDING_ORDER_KEY = "tarot_tree_pending_pro_order_v1";
@@ -86,9 +92,9 @@ const STATIC_QR_WALLET = "7oF9eiHf9vYAeEPyQsVoMYhvoq4tt7cuLM2yMXt9yWpu";
 
 /**
  * Fallback offer synced 1:1 with live backend SSOT (`backend/config/settings.py`):
- *   - early_monthly (Starter Pack): $4.44 / mo (444)
+ *   - early_monthly (PRO Early):    $4.44 / mo (444), first 100 early users
  *   - monthly       (PRO Monthly):  $7.77 / mo (777)
- *   - annual        (PRO Annual):   $44.40 / yr (4440)
+ *   - annual        (PRO Annual):   $44.44 / yr early (4444), $77.77 standard (7777)
  * Live values are hydrated dynamically from `GET /api/v1/payments/pro/offer/`.
  */
 const DEFAULT_OFFER: ProOffer = {
@@ -97,7 +103,7 @@ const DEFAULT_OFFER: ProOffer = {
   earlySupporterRemaining: 100,
   earlyMonthlyMinor: 444,
   standardMonthlyMinor: 777,
-  annualMinor: 4440,
+  annualMinor: 4444,
   standardAnnualMinor: 7777,
   currency: "USD",
   solanaWallet: STATIC_QR_WALLET,
@@ -144,20 +150,20 @@ function buildSolanaPayUri(order: ProOrderOutput, usdcMint: string): string {
   if (order.referenceMemo) {
     params.set("memo", order.referenceMemo);
   }
-  params.set("label", "Tarot Tree PRO");
+  params.set("label", "Tarot Tales PRO");
   return `solana:${order.destinationWallet}?${params.toString()}`;
 }
 
 type PlanId = "early_monthly" | "monthly" | "annual";
 type PaymentRail = "creem" | "paddle" | "lava" | "solana";
 
-function railLabel(rail: PaymentRail, isRu: boolean): string {
+function railLabel(rail: PaymentRail, labels: ProCheckoutLabels): string {
   switch (rail) {
     case "creem":
     case "paddle":
-      return isRu ? "Карта · Apple Pay · Google Pay" : "Card · Apple Pay · Google Pay";
+      return labels.railCard;
     case "lava":
-      return isRu ? "Карты мира · МИР / СБП (Lava.top)" : "Card / CIS (Lava.top)";
+      return labels.railLava;
     case "solana":
       return "Solana (USDC / SOL)";
   }
@@ -184,7 +190,6 @@ export default function ProCheckoutClient({
   const [returnHref, setReturnHref] = useState<string>(appBaseUrl());
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
-  const isRu = locale.toLowerCase().startsWith("ru");
   const fiatProviders = offer.fiatProviders ?? [];
 
   useEffect(() => {
@@ -299,9 +304,13 @@ export default function ProCheckoutClient({
   }
 
   const hasEarlySlots = offer.earlySupporterRemaining > 0;
-  const starterMinor = offer.earlyMonthlyMinor ?? 444;
-  const proMonthlyMinor = offer.standardMonthlyMinor ?? 777;
-  const proAnnualMinor = offer.annualMinor ?? 4440;
+  const proMonthlyMinor = hasEarlySlots
+    ? (offer.earlyMonthlyMinor ?? 444)
+    : (offer.standardMonthlyMinor ?? 777);
+  const proAnnualMinor = hasEarlySlots
+    ? (offer.annualMinor ?? 4444)
+    : (offer.standardAnnualMinor ?? 7777);
+  const monthlyPlanId: PlanId = hasEarlySlots ? "early_monthly" : "monthly";
 
   const slotsText = labels.slotsRemaining
     .replace("{remaining}", String(offer.earlySupporterRemaining))
@@ -328,11 +337,7 @@ export default function ProCheckoutClient({
           window.location.assign(created.checkoutUrl);
           return;
         }
-        throw new Error(
-          isRu
-            ? "Не удалось открыть платёжную страницу."
-            : "Could not open checkout page.",
-        );
+        throw new Error(labels.checkoutError);
       }
       const created = await createProOrder({
         email: clean,
@@ -395,49 +400,41 @@ export default function ProCheckoutClient({
     {
       feature: labels.matrixCore,
       free: labels.matrixCoreVal,
-      starter: labels.matrixCoreVal,
       pro: labels.matrixCoreVal,
     },
     {
       feature: labels.matrixSpreads,
       free: labels.matrixSpreadsFree,
-      starter: labels.matrixSpreadsAll,
       pro: labels.matrixSpreadsAll,
     },
     {
       feature: labels.matrixReadings,
       free: "2 / d",
-      starter: "7 / d",
       pro: "50 / d",
     },
     {
       feature: labels.matrixInsights,
       free: "5 / d",
-      starter: labels.matrixUnlimited,
       pro: labels.matrixUnlimited,
     },
     {
       feature: labels.matrixVoice,
       free: labels.matrixLocked,
-      starter: labels.matrixIncluded,
       pro: labels.matrixIncluded,
     },
     {
       feature: labels.matrixCustomSpreads,
       free: labels.matrixLocked,
-      starter: labels.matrixLocked,
       pro: labels.matrixIncluded,
     },
     {
       feature: labels.matrixSynastry,
       free: labels.matrixLocked,
-      starter: labels.matrixLocked,
       pro: labels.matrixIncluded,
     },
     {
       feature: labels.matrixNatal,
       free: "2",
-      starter: "2",
       pro: labels.matrixUnlimited,
     },
   ];
@@ -461,7 +458,6 @@ export default function ProCheckoutClient({
             <tr>
               <th>{labels.matrixFeature}</th>
               <th>{labels.tierFree}</th>
-              <th>{labels.tierStarter}</th>
               <th className="is-highlight">{labels.tierPro}</th>
             </tr>
           </thead>
@@ -470,7 +466,6 @@ export default function ProCheckoutClient({
               <tr key={row.feature}>
                 <td>{row.feature}</td>
                 <td>{row.free}</td>
-                <td>{row.starter}</td>
                 <td className="is-highlight">{row.pro}</td>
               </tr>
             ))}
@@ -480,14 +475,8 @@ export default function ProCheckoutClient({
 
       {pollingPaidOrder ? (
         <section className="pro-card">
-          <h3 className="pro-card-title">
-            {isRu ? "Подтверждаем вашу оплату…" : "Confirming your payment…"}
-          </h3>
-          <p className="pro-meta-line">
-            {isRu
-              ? "Обычно это занимает 2–5 секунд. Не закрывайте страницу."
-              : "This usually takes 2–5 seconds. Please keep this page open."}
-          </p>
+          <h3 className="pro-card-title">{labels.confirmingTitle}</h3>
+          <p className="pro-meta-line">{labels.confirmingBody}</p>
         </section>
       ) : paid && order.receipt ? (
         <section className="pro-card pro-card--success">
@@ -502,9 +491,7 @@ export default function ProCheckoutClient({
             >
               {copiedField === "receipt"
                 ? labels.copiedWallet
-                : isRu
-                  ? "Копировать чек"
-                  : "Copy receipt"}
+                : labels.copyReceipt}
             </button>
           </p>
           {order.receipt.earlySupporterSlot ? (
@@ -516,9 +503,7 @@ export default function ProCheckoutClient({
           <p className="pro-meta-line">
             {order.receipt.emailSent
               ? labels.receiptEmailed
-              : isRu
-                ? "Сохраните номер чека выше (он понадобится, если вы ещё не регистрировались в приложении)."
-                : "Please save your receipt number above (you will need it if you have not created an app account yet)."}
+              : labels.saveReceiptHint}
           </p>
           <div className="pro-howto">
             <h4>{labels.howtoTitle}</h4>
@@ -543,25 +528,12 @@ export default function ProCheckoutClient({
           <div className="pro-plans">
             <button
               type="button"
-              className={`pro-plan-tile ${plan === "early_monthly" ? "is-selected" : ""}`}
-              onClick={() => setPlan("early_monthly")}
+              className={`pro-plan-tile ${plan === "monthly" || plan === "early_monthly" ? "is-selected" : ""}`}
+              onClick={() => setPlan(monthlyPlanId)}
             >
-              {hasEarlySlots ? (
-                <span className="pro-plan-badge">{labels.starterBadge}</span>
-              ) : null}
-              <span className="pro-plan-name">{labels.starterTitle}</span>
-              <span className="pro-plan-prices">
-                <strong>{formatUsdMinor(starterMinor)}</strong>
-                <em>{labels.starterPeriod}</em>
+              <span className="pro-plan-badge">
+                {hasEarlySlots ? labels.earlyBadge : labels.monthlyBadge}
               </span>
-            </button>
-
-            <button
-              type="button"
-              className={`pro-plan-tile ${plan === "monthly" ? "is-selected" : ""}`}
-              onClick={() => setPlan("monthly")}
-            >
-              <span className="pro-plan-badge">{labels.monthlyBadge}</span>
               <span className="pro-plan-name">{labels.monthlyTitle}</span>
               <span className="pro-plan-prices">
                 <strong>{formatUsdMinor(proMonthlyMinor)}</strong>
@@ -611,7 +583,7 @@ export default function ProCheckoutClient({
                     className={`shop-filter-pill ${rail === provider ? "is-active" : ""}`}
                     onClick={() => setRail(provider)}
                   >
-                    {railLabel(provider, isRu)}
+                    {railLabel(provider, labels)}
                   </button>
                 ))}
                 <button
@@ -619,7 +591,7 @@ export default function ProCheckoutClient({
                   className={`shop-filter-pill ${rail === "solana" ? "is-active" : ""}`}
                   onClick={() => setRail("solana")}
                 >
-                  {railLabel("solana", isRu)}
+                  {railLabel("solana", labels)}
                 </button>
               </div>
             </div>
@@ -693,9 +665,7 @@ export default function ProCheckoutClient({
                   href={buildSolanaPayUri(order, offer.usdcMint)}
                   className="shop-filter-pill is-active"
                 >
-                  {isRu
-                    ? "Открыть в Phantom / Solflare"
-                    : "Open in Phantom / Solflare"}
+                  {labels.openWallet}
                 </a>
                 <button
                   type="button"
@@ -715,9 +685,7 @@ export default function ProCheckoutClient({
                 >
                   {copiedField === "amount"
                     ? labels.copiedWallet
-                    : isRu
-                      ? "Копировать сумму"
-                      : "Copy amount"}
+                    : labels.copyAmount}
                 </button>
                 <button
                   type="button"
@@ -726,9 +694,7 @@ export default function ProCheckoutClient({
                 >
                   {copiedField === "memo"
                     ? labels.copiedWallet
-                    : isRu
-                      ? "Копировать Memo"
-                      : "Copy memo"}
+                    : labels.copyMemo}
                 </button>
               </div>
             </div>

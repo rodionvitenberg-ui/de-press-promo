@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { DEFAULT_LOCALE, getTranslator } from "@/i18n";
+import { getTranslator } from "@/i18n";
+import { getRequestLocale } from "@/lib/server-locale";
 import {
   SiteFooter,
   SiteHeader,
@@ -13,13 +14,19 @@ import AlmanacRuntimeBoot from "@/components/almanac/AlmanacRuntimeBoot";
  * Almanac Layout (`/meanings/*`):
  * Child of root `app/layout.tsx` (never renders `<html>`/`<body>`).
  * Shares `main.css` + `depress.css`, Dual Dark Sanctuary pre-paint theme script,
- * header (with theme switcher right of burger), 6-item burger menu (`almanac` active),
- * footer, and lightweight `AlmanacRuntimeBoot` (no 3D GLB wait for fast SEO).
+ * header (with account pill, burger button & theme toggle), burger menu
+ * (`almanac` active), footer (reading live `dp-locale`), and lightweight
+ * `AlmanacRuntimeBoot` (no 3D GLB wait for fast SEO).
  */
 const ALMANAC_BOOT_SCRIPT = `(function(){try{var th=localStorage.getItem("tt-sanctuary-theme");if(th!=="moonlit"&&th!=="twilight"){var m=document.cookie.match(/(?:^|;\\s*)tt-theme=(twilight|moonlit)(?:;|$)/);th=m?m[1]:"twilight";}document.documentElement.dataset.sanctuary=th;}catch(e){document.documentElement.dataset.sanctuary="twilight";}try{if(sessionStorage.getItem("dp-nav")==="1"){sessionStorage.removeItem("dp-nav");document.documentElement.classList.add("dp-nav-in");}}catch(e){}})();`;
 
-export default function AlmanacLayout({ children }: { children: ReactNode }) {
-  const t = getTranslator(DEFAULT_LOCALE);
+export default async function AlmanacLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const locale = await getRequestLocale();
+  const t = getTranslator(locale);
   const href = (bare: string) => bare;
 
   return (
@@ -40,7 +47,7 @@ export default function AlmanacLayout({ children }: { children: ReactNode }) {
           {children}
         </div>
 
-        <SiteFooter t={t} href={href} locale={DEFAULT_LOCALE} path="/meanings/" />
+        <SiteFooter t={t} href={href} locale={locale} path="/meanings/" />
         <AlmanacRuntimeBoot />
       </div>
     </>

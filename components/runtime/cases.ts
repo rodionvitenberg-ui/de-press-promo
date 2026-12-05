@@ -14,7 +14,7 @@ export type CasesHandle = { destroy: () => void };
 /** Legacy `utils/mq` xl breakpoint (ruler--1190). */
 const XL_MIN = 1190;
 
-export function initCases(island: Island): CasesHandle {
+export function initCases(island: Island | null): CasesHandle {
   const cases = document.querySelector(".home-cases");
   const list = document.querySelector<HTMLElement>(".home-cases-list");
   const scenes = document.querySelector(".home-cases-scenes");
@@ -38,6 +38,7 @@ export function initCases(island: Island): CasesHandle {
   const matcapProgress = { value: 0 };
 
   const onAnimate = () => {
+    if (!island) return;
     matcapTween?.cancel();
     matcapTween = tween(
       matcapProgress,
@@ -50,7 +51,7 @@ export function initCases(island: Island): CasesHandle {
   };
 
   const onListLeave = () => {
-    island.GL.setMatcap(1, 0);
+    island?.GL.setMatcap(1, 0);
     document.body.removeAttribute("data-theme");
     if (currentScene) {
       currentScene.classList.add("is-hidden");
@@ -80,7 +81,7 @@ export function initCases(island: Island): CasesHandle {
       const theme = title.dataset.theme;
       const matcap = (title.dataset.matcap ?? "").split(",");
       if (matcap.length >= 2) {
-        island.GL.setMatcap(Number(matcap[0]), Number(matcap[1]));
+        island?.GL.setMatcap(Number(matcap[0]), Number(matcap[1]));
       }
       if (theme) document.body.setAttribute("data-theme", theme);
 
@@ -119,7 +120,13 @@ export function initCases(island: Island): CasesHandle {
   const onBackScroll = () => {
     if (!back) return;
     const S = window.pageYOffset;
-    const H = island.pageHeight - window.innerHeight;
+    const pageHeight =
+      island?.pageHeight ??
+      Math.max(
+        document.body.clientHeight,
+        document.documentElement.scrollHeight,
+      );
+    const H = pageHeight - window.innerHeight;
     const B = H * 0.4;
     const L = B + 300;
     if (S >= B && S < L) {

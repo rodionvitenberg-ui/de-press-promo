@@ -209,7 +209,7 @@ export default function AccountClient({ labels }: { labels: AccountLabels }) {
         {library.length === 0 ? (
           <div className="shop-status">
             <p>{labels.libraryEmpty}</p>
-            <a href="/shop/" className="shop-btn shop-btn--primary">
+            <a href="/meanings/#shop" className="shop-btn shop-btn--primary">
               {labels.goToShop}
             </a>
           </div>

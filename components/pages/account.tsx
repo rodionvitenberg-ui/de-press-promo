@@ -1,6 +1,8 @@
 import { type PageContentProps, type PageModule } from "./renderer";
 import {
   CookieBar,
+  PageAurora,
+  PageBackdrop,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -15,7 +17,7 @@ import ProCheckoutClient from "@/components/shop/ProCheckoutClient";
 /**
  * Consolidated Account Hub (`/account/`):
  *   1. `#account` — Email sign-in, active account status & owned decks library
- *   2. `#pro`     — Live Subscriptions (Starter Pack / PRO) synced with app/backend SSOT
+ *   2. `#pro`     — Live Subscriptions (PRO Early / Monthly / Annual) synced with app/backend SSOT
  *   3. `#support` — Voluntary 0%-fee crypto support (Solana & EVM with QR/copy)
  *
  * Legacy `/pro/` and `/support/` 308-redirect here preserving query params and anchors.
@@ -73,6 +75,8 @@ function QrIcon() {
 function AccountContent({ t, locale, path, href }: PageContentProps) {
   return (
     <div className="site-wrapper">
+      <PageBackdrop kind="forest" />
+      <PageAurora side="right" />
       <SiteHeader t={t} href={href} />
 
       <SiteLoader />
@@ -83,7 +87,7 @@ function AccountContent({ t, locale, path, href }: PageContentProps) {
 
       <SiteMenuPanel />
 
-      <SiteMenu active="account" t={t} href={href} />
+      <SiteMenu active={null} t={t} href={href} />
 
       <div className="site-container" data-router-wrapper="">
         <main data-router-view="account" role="main">
@@ -156,9 +160,6 @@ function AccountContent({ t, locale, path, href }: PageContentProps) {
                   evolvingNote: t("pro.evolvingNote"),
                   earlyBadge: t("pro.earlyBadge"),
                   slotsRemaining: t("pro.slotsRemaining"),
-                  starterTitle: t("pro.starterTitle"),
-                  starterPeriod: t("pro.starterPeriod"),
-                  starterBadge: t("pro.starterBadge"),
                   monthlyTitle: t("pro.proMonthlyTitle"),
                   monthlyPeriod: t("pro.proMonthlyPeriod"),
                   monthlyBadge: t("pro.proMonthlyBadge"),
@@ -166,7 +167,6 @@ function AccountContent({ t, locale, path, href }: PageContentProps) {
                   annualPeriod: t("pro.annualPeriod"),
                   annualBadge: t("pro.annualBadge"),
                   tierFree: t("pro.tier.free"),
-                  tierStarter: t("pro.tier.starter"),
                   tierPro: t("pro.tier.pro"),
                   matrixFeature: t("pro.matrix.feature"),
                   matrixCore: t("pro.matrix.core"),
@@ -215,6 +215,16 @@ function AccountContent({ t, locale, path, href }: PageContentProps) {
                   privacyLabel: t("common.privacy"),
                   invalidEmail: t("pro.invalidEmail"),
                   invalidTx: t("pro.invalidTx"),
+                  railCard: t("pro.rail.card"),
+                  railLava: t("pro.rail.lava"),
+                  checkoutError: t("pro.checkoutError"),
+                  confirmingTitle: t("pro.confirmingTitle"),
+                  confirmingBody: t("pro.confirmingBody"),
+                  copyReceipt: t("pro.copyReceipt"),
+                  saveReceiptHint: t("pro.saveReceiptHint"),
+                  openWallet: t("pro.openWallet"),
+                  copyAmount: t("pro.copyAmount"),
+                  copyMemo: t("pro.copyMemo"),
                 }}
               />
             </section>

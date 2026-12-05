@@ -33,6 +33,7 @@ const CONSOLIDATED_REDIRECTS: Record<string, [string, string]> = {
   "/values/": ["/about/", "values"],
   "/pro/": ["/account/", "pro"],
   "/support/": ["/account/", "support"],
+  "/shop/": ["/meanings/", "shop"],
 };
 
 const COOKIE_OPTIONS = {

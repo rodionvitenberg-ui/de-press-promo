@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Self-contained standalone server bundle for low-RAM / lean VPS deploys.
+  output: "standalone",
   // Own runtime is StrictMode-safe (RuntimeBoot destroys late boot handles);
   // dev double-mount exercises the destroy path on every boot.
   reactStrictMode: true,

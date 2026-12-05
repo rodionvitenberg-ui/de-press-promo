@@ -2,32 +2,39 @@
   "MATCAP_PER_ROW": 10,
   "STATES": {
     "HOME_STATE": {
-      "POSES_COUNT": 2,
+      "POSES_COUNT": 3,
       "CAM_Y": [
+        0,
         0,
         0
       ],
       "DEPTH": [
         45,
-        45
+        49,
+        47
       ],
       "H_ROTATION": [
-        12,
-        12
+        8,
+        -6,
+        10
       ],
       "V_ROTATION": [
         40,
-        40
+        130,
+        220
       ],
       "X_OFFSET": [
-        0,
-        0
+        1.12,
+        -1.12,
+        0.68
       ],
       "Y_OFFSET": [
-        5,
-        36
+        -1.0,
+        0.8,
+        -0.5
       ],
       "MOUSE_INFLUENCE": [
+        0,
         0,
         0
       ],
@@ -38,39 +45,44 @@
         },
         {
           "value": 1,
-          "offset": -350,
-          "element": ".ruler--1024",
-          "visible": false
+          "element": ".ruler--bottom"
         }
       ]
     },
     "VALUES_STATE": {
-      "POSES_COUNT": 2,
+      "POSES_COUNT": 3,
       "CAM_Y": [
+        0,
         0,
         0
       ],
       "DEPTH": [
-        30,
-        30
+        28,
+        34,
+        31
       ],
       "H_ROTATION": [
-        0,
-        0
+        -7,
+        10,
+        -4
       ],
       "V_ROTATION": [
         60,
-        60
+        145,
+        230
       ],
       "X_OFFSET": [
-        -3,
-        -3
+        1.89,
+        -1.71,
+        1.12
       ],
       "Y_OFFSET": [
-        -9,
-        35
+        -1.0,
+        0.8,
+        -0.5
       ],
       "MOUSE_INFLUENCE": [
+        0,
         0,
         0
       ],
@@ -81,39 +93,44 @@
         },
         {
           "value": 1,
-          "offset": 300,
-          "element": ".ruler--1024",
-          "visible": false
+          "element": ".ruler--bottom"
         }
       ]
     },
     "CAREERS_STATE": {
-      "POSES_COUNT": 2,
+      "POSES_COUNT": 3,
       "CAM_Y": [
+        0,
         0,
         0
       ],
       "DEPTH": [
-        18,
-        18
+        26,
+        32,
+        29
       ],
       "H_ROTATION": [
-        0,
-        0
+        -4,
+        -12,
+        6
       ],
       "V_ROTATION": [
         240,
-        240
+        145,
+        55
       ],
       "X_OFFSET": [
-        0,
-        0
+        0.99,
+        -1.44,
+        0.81
       ],
       "Y_OFFSET": [
-        7,
-        25
+        -1.0,
+        0.8,
+        -0.4
       ],
       "MOUSE_INFLUENCE": [
+        0,
         0,
         0
       ],
@@ -124,38 +141,51 @@
         },
         {
           "value": 1,
-          "element": ".ruler--1024",
-          "visible": false
+          "element": ".ruler--bottom"
         }
       ]
     },
     "ABOUT_STATE": {
-      "POSES_COUNT": 2,
+      "POSES_COUNT": 4,
       "CAM_Y": [
+        0,
+        0,
         0,
         0
       ],
       "DEPTH": [
-        -20,
-        -20
+        28,
+        35,
+        33,
+        30
       ],
       "H_ROTATION": [
         0,
-        0
+        8,
+        -4,
+        10
       ],
       "V_ROTATION": [
-        -125,
-        -125
+        -20,
+        -25,
+        65,
+        145
       ],
       "X_OFFSET": [
-        7,
-        7
+        2.02,
+        -1.89,
+        1.71,
+        -1.12
       ],
       "Y_OFFSET": [
-        -3,
-        24
+        -1.2,
+        0.8,
+        -0.6,
+        0.4
       ],
       "MOUSE_INFLUENCE": [
+        0,
+        0,
         0,
         0
       ],
@@ -166,8 +196,7 @@
         },
         {
           "value": 1,
-          "element": ".about-products-list",
-          "visible": false
+          "element": ".ruler--bottom"
         }
       ]
     },
@@ -200,6 +229,61 @@
       "MOUSE_INFLUENCE": [
         0,
         0
+      ]
+    },
+    "PRIVACY_STATE": {
+      "POSES_COUNT": 4,
+      "CAM_Y": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "DEPTH": [
+        29,
+        35,
+        32,
+        30
+      ],
+      "H_ROTATION": [
+        -5,
+        10,
+        -6,
+        8
+      ],
+      "V_ROTATION": [
+        35,
+        130,
+        225,
+        315
+      ],
+      "X_OFFSET": [
+        2.16,
+        -2.02,
+        1.8,
+        -1.35
+      ],
+      "Y_OFFSET": [
+        -1.0,
+        0.6,
+        -0.8,
+        0.5
+      ],
+      "MOUSE_INFLUENCE": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "KEYPOINTS": [
+        {
+          "value": 0,
+          "element": ".ruler--top"
+        },
+        {
+          "value": 1,
+          "element": ".ruler--bottom"
+        }
       ]
     }
   },

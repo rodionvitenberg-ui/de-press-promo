@@ -1,6 +1,8 @@
 import { type PageContentProps, type PageModule } from "./renderer";
 import {
   CookieBar,
+  PageAurora,
+  PageBackdrop,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -11,7 +13,7 @@ import {
 } from "./shared";
 
 /**
- * Tarot Tree Privacy Policy — aligned 1:1 with the in-app Privacy Policy
+ * Tarot Tales Privacy Policy — aligned 1:1 with the in-app Privacy Policy
  * (local-first personal context, ≤1024 px JPEG card scans, structured Oracle
  * prompts, optional account & encrypted device migration).
  */
@@ -26,6 +28,8 @@ const PRIVACY_SECTIONS = [
 function PrivacyContent({ t, locale, path, href }: PageContentProps) {
   return (
     <div className="site-wrapper">
+      <PageBackdrop kind="forest" />
+      <PageAurora side="right" />
       <SiteHeader t={t} href={href} />
 
       <SiteLoader />

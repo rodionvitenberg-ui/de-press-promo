@@ -40,6 +40,13 @@ const PAGE_MATCAPS: Record<PageSlug, [number, number]> = {
   "not-found": [1, 0],
 };
 
+/**
+ * Feature flag: enables the 3D WebGL scene (volumetric Tarot Card "The Star"
+ * mounted inside the legacy `Island` node with all scroll/rotation/parallax
+ * bindings intact).
+ */
+const ENABLE_3D_ISLAND = true;
+
 /** Legacy `utils/mq` xl breakpoint (ruler--1190). */
 const XL_MIN = 1190;
 
@@ -103,7 +110,7 @@ export async function bootRuntime(options: BootOptions): Promise<RuntimeHandle> 
     show: !viaNav,
     // Legacy `Loader.load`: `: true` (instant) when the scene is disabled.
     glLoad: (async () => {
-      if (!caps.wasm || window.disable_scene) return;
+      if (!ENABLE_3D_ISLAND || window.disable_scene) return;
       const data = await loadSceneData(caps).catch(() => null);
       if (!data || !sceneEl || !innerEl) return; // → 2D fallback on completed
       const isl = new IslandClass({
@@ -173,7 +180,12 @@ export async function bootRuntime(options: BootOptions): Promise<RuntimeHandle> 
     // possible only after the scroll unlocks, i.e. after `completed`.
     if (slug === "home") cleanups.push(initCases(isl).destroy);
   } else {
-    fallbackWithoutScene();
+    if (ENABLE_3D_ISLAND) {
+      fallbackWithoutScene();
+    } else {
+      document.body.classList.remove("lock-scroll");
+      if (slug === "home") cleanups.push(initCases(null).destroy);
+    }
   }
 
   // Legacy Default: `InView.reset()` runs 500ms after the loader completed.

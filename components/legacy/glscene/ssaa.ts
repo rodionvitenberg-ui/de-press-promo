@@ -103,10 +103,19 @@ uniform float opacity;
 uniform sampler2D tDiffuse;
 varying vec2 vUv;
 
+vec3 linearToSRGB(vec3 value) {
+	return mix(
+		pow(max(value, vec3(0.0)), vec3(0.41666)) * 1.055 - vec3(0.055),
+		value * 12.92,
+		vec3(lessThanEqual(value, vec3(0.0031308)))
+	);
+}
+
 void main() {
 
 	vec4 texel = texture2D( tDiffuse, vUv );
-	gl_FragColor = opacity * texel;
+	vec3 srgb = linearToSRGB( texel.rgb );
+	gl_FragColor = vec4( srgb, texel.a ) * opacity;
 
 }
 `;

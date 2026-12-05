@@ -3,6 +3,8 @@ import { fxBlock } from "@/i18n/core";
 import {
   CaretRight,
   CookieBar,
+  PageAurora,
+  PageBackdrop,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -28,6 +30,8 @@ const DIGITS = fxBlock("404.");
 function NotFoundContent({ t, locale, path, href }: PageContentProps) {
   return (
     <div className="site-wrapper">
+      <PageBackdrop kind="oak" />
+      <PageAurora side="left" />
       <SiteHeader t={t} href={href} />
 
       <SiteLoader />
@@ -51,26 +55,6 @@ function NotFoundContent({ t, locale, path, href }: PageContentProps) {
               t("notfound.invite.05"),
             ])}
           </div>
-
-          <picture className="nf-background js-in-view appear-fade">
-            <source
-              data-srcset="/static/assets/images/contact/background-xxs.png"
-              media="(max-width: 450px)"
-            />
-            <source
-              data-srcset="/static/assets/images/contact/background-m.png"
-              media="(max-width: 815px)"
-            />
-            <source
-              data-srcset="/static/assets/images/contact/background-l.png"
-              media="(max-width: 1030px)"
-            />
-            <img
-              data-src="/static/assets/images/contact/background-xl.png"
-              className="js-lazy"
-              alt=""
-            />
-          </picture>
 
           <div className="center js-in-view">
             <h1 className="nf-title">

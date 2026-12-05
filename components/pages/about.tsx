@@ -2,6 +2,8 @@ import { Fx, type PageContentProps, type PageModule } from "./renderer";
 import {
   CaretRight,
   CookieBar,
+  PageAurora,
+  PageBackdrop,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -115,6 +117,8 @@ function CaretLink({
 function AboutContent({ t, locale, path, href }: PageContentProps) {
   return (
     <div className="site-wrapper">
+      <PageBackdrop kind="forest" />
+      <PageAurora side="right" />
       <SiteHeader t={t} href={href} />
 
       <SiteLoader />
@@ -129,13 +133,6 @@ function AboutContent({ t, locale, path, href }: PageContentProps) {
 
       <div className="site-container" data-router-wrapper="">
         <main data-router-view="about" role="main">
-          <picture className="about-background js-in-view appear-fade">
-            <source data-srcset="/static/assets/images/about/background-xxs.png" media="(max-width: 450px)" />
-            <source data-srcset="/static/assets/images/about/background-m.png" media="(max-width: 815px)" />
-            <source data-srcset="/static/assets/images/about/background-l.png" media="(max-width: 1030px)" />
-            <img data-src="/static/assets/images/about/background-xl.png" className="js-lazy" alt="" />
-          </picture>
-
           <div className="center">
             <header className="about-header about-header--1 js-in-view">
               <h1 className="u-visually-hidden">{t("about.hiddenTitle")}</h1>

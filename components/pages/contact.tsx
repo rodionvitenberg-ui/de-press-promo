@@ -2,6 +2,8 @@ import type { PageContentProps, PageModule } from "./renderer";
 import { contactEmail } from "@/components/shop/shop-api";
 import {
   CookieBar,
+  PageAurora,
+  PageBackdrop,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -78,6 +80,8 @@ const COUNTRIES: Country[] = [
 function ContactContent({ t, locale, path, href }: PageContentProps) {
   return (
     <div className="site-wrapper">
+      <PageBackdrop kind="oak" />
+      <PageAurora side="left" />
       <SiteHeader t={t} href={href} />
 
       <SiteLoader />
@@ -97,26 +101,6 @@ function ContactContent({ t, locale, path, href }: PageContentProps) {
           <div className="js-sentences u-hidden">
             {JSON.stringify(SENTENCES.map((s) => t(s)))}
           </div>
-
-          <picture className="contact-background js-in-view appear-fade">
-            <source
-              data-srcset="/static/assets/images/contact/background-xxs.png"
-              media="(max-width: 450px)"
-            />
-            <source
-              data-srcset="/static/assets/images/contact/background-m.png"
-              media="(max-width: 815px)"
-            />
-            <source
-              data-srcset="/static/assets/images/contact/background-l.png"
-              media="(max-width: 1030px)"
-            />
-            <img
-              data-src="/static/assets/images/contact/background-xl.png"
-              className="js-lazy"
-              alt=""
-            />
-          </picture>
 
           <div className="center js-in-view">
             <p className="contact-title">

@@ -7,18 +7,30 @@ import { Island } from "./island";
 import { registerIsland } from "./island-registry";
 import { StateDispatcher } from "./state-dispatcher";
 import { Postprocessing } from "./postprocessing";
+import {
+  CARD_LIGHTING_ENABLED,
+  CARD_RIM_LIGHTING_ENABLED,
+  createSanctuaryEnvMap,
+  type CardThemeMode,
+} from "./tarot-card";
 import type { MouseInput } from "./types";
+
+const CARD_IMAGES_ROOT = "/static/assets/island/images/card/";
 
 /**
  * Scene assembly and render loop — port of the legacy `world3D.js`
- * (legacy bundle module 56). Loads the texture manifest + model, wires the island into
- * the scene and dispatches every frame to the postprocessing pipeline.
+ * (legacy bundle module 56). Loads the 3D Tarot Card textures, builds the
+ * gallery lighting rig + procedural PMREM environment, wires the card into the
+ * exact `Island` scene node, and dispatches every frame through the existing
+ * SSAA/FXAA postprocessing pipeline.
  */
 export class World3D {
   private island = new Island();
   private loader = new AssetLoader();
   private stateDispatcher: StateDispatcher | null = null;
   private postprocessing: Postprocessing | null = null;
+  private kickerLight: THREE.DirectionalLight | null = null;
+  private themeListener: ((event: Event) => void) | null = null;
 
   constructor() {
     registerIsland(this.island);
@@ -36,78 +48,115 @@ export class World3D {
   }
 
   init(): void {
-    const { scene } = getStage();
+    const { renderer, scene } = getStage();
+    // Lighting is switchable (CARD_LIGHTING_ENABLED): off = unlit card, no
+    // light rig and no reflection environment; the code stays intact.
+    const needsLight = CARD_LIGHTING_ENABLED || CARD_RIM_LIGHTING_ENABLED;
+    const envMap = needsLight ? createSanctuaryEnvMap(renderer) : null;
+    // Only materials with an explicit envMapIntensity > 0 (the rim) reflect it.
+    scene.environment = null;
+
+    if (needsLight) this.ensureLightingRig(scene);
+
     scene.add(this.island);
-    this.island.init(this.loader);
+    this.island.init(this.loader, envMap);
     this.postprocessing = new Postprocessing();
     this.stateDispatcher = new StateDispatcher();
+  }
+
+  private ensureLightingRig(scene: THREE.Scene): void {
+    const existing = scene.getObjectByName("tt-card-lights");
+    if (existing) return;
+
+    const lightGroup = new THREE.Group();
+    lightGroup.name = "tt-card-lights";
+
+    // Soft ambient fill keeps both Star artwork and dark velvet back crisp
+    const hemi = new THREE.HemisphereLight(0xf3f0ff, 0x261e36, 1.15);
+    lightGroup.add(hemi);
+
+    // Warm gallery key light sculpting the front face & bevel edge
+    const keyLight = new THREE.DirectionalLight(0xfff6e9, 1.55);
+    keyLight.position.set(7, 10, 14);
+    lightGroup.add(keyLight);
+
+    // Cool rear rim light illuminating the back face & bevel as the card flips
+    const rimLight = new THREE.DirectionalLight(0xd2c4ff, 1.35);
+    rimLight.position.set(-10, 7, -13);
+    lightGroup.add(rimLight);
+
+    // Theme-reactive accent kicker glancing across the satin thickness rim
+    const kicker = new THREE.DirectionalLight(0xc4b5fd, 1.0);
+    kicker.position.set(11, -5, 6);
+    lightGroup.add(kicker);
+    this.kickerLight = kicker;
+
+    scene.add(lightGroup);
+
+    const resolveTheme = (): CardThemeMode =>
+      typeof document !== "undefined" &&
+      document.documentElement.dataset.sanctuary === "moonlit"
+        ? "moonlit"
+        : "twilight";
+
+    const syncLightTheme = (mode: CardThemeMode) => {
+      if (!this.kickerLight) return;
+      this.kickerLight.color.setHex(mode === "moonlit" ? 0xfbbf24 : 0xddd3ff);
+      this.kickerLight.intensity = mode === "moonlit" ? 1.25 : 1.0;
+    };
+
+    syncLightTheme(resolveTheme());
+
+    if (typeof window !== "undefined") {
+      if (this.themeListener) {
+        window.removeEventListener("tt:themechange", this.themeListener);
+      }
+      this.themeListener = (event: Event) => {
+        const detail = (event as CustomEvent<{ mode?: string }>).detail;
+        const mode: CardThemeMode =
+          detail?.mode === "moonlit"
+            ? "moonlit"
+            : detail?.mode === "twilight"
+              ? "twilight"
+              : resolveTheme();
+        syncLightTheme(mode);
+      };
+      window.addEventListener("tt:themechange", this.themeListener);
+    }
   }
 
   load(): Promise<void> {
     const { renderer } = getStage();
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
-    const matcapAtlas: TextureOptions = {
-      anisotropy: Math.min(2, maxAnisotropy),
-      magFilter: THREE.LinearFilter,
-      minFilter: THREE.LinearFilter,
-      wrapS: THREE.MirroredRepeatWrapping,
-      wrapT: THREE.MirroredRepeatWrapping,
-      generateMipmaps: false,
-      flipY: true,
-    };
-
-    const imagePath = C.IMAGE_PATH;
-    // The legacy manifest also carried per-part detail maps (normals,
-    // diffuse, specular) and swapped in ASTC/PVRTC variants when available.
-    // The island needs only the matcap atlas plus its own painted basecolor
-    // (island_diffuse.jpg, see island.ts).
-    const islandDiffuse: TextureOptions = {
-      anisotropy: Math.min(4, maxAnisotropy),
+    const cardTextureOptions: TextureOptions = {
+      anisotropy: Math.min(8, maxAnisotropy),
       magFilter: THREE.LinearFilter,
       minFilter: THREE.LinearMipmapLinearFilter,
       wrapS: THREE.ClampToEdgeWrapping,
       wrapT: THREE.ClampToEdgeWrapping,
       generateMipmaps: true,
-      // glTF UV convention (v=0 at the top) — do not flip the image.
-      flipY: false,
+      flipY: true,
     };
+
     const manifest: LoadEntry[] = [
       {
-        id: "matcaps",
+        id: "card-front",
         type: "texture",
-        url: `${imagePath}matcap-combined-resized.jpg`,
-        options: matcapAtlas,
+        url: `${CARD_IMAGES_ROOT}the-star-front.webp`,
+        options: cardTextureOptions,
       },
       {
-        id: "island-diffuse",
+        id: "card-back",
         type: "texture",
-        url: `${imagePath}island_diffuse.jpg`,
-        options: islandDiffuse,
+        url: `${CARD_IMAGES_ROOT}the-star-back.webp`,
+        options: cardTextureOptions,
       },
     ];
 
-    // The runtime model is the floating island (Phase 3), replacing the
-    // legacy island pair. Draco/fallback follows the island naming scheme. The
-    // island is fitted around the island group origin (X/Y_OFFSET splines then
-    // place it per state). Fit box scaled ×1.5 per Phase 3 art direction —
-    // the island reads as a ~1/2-of-hero-frame silhouette right of the title.
-    const useDraco = C.USE_DRACO && Boolean(C.DRACO_PATH);
-    manifest.push({
-      id: "island-model",
-      type: "gltf",
-      url: useDraco ? `${C.MODEL_PATH}island.drc.glb` : `${C.MODEL_PATH}island.glb`,
-      options: {
-        fit: {
-          size: [5.25, 7.5, 6],
-          center: [0, 0, 0],
-        },
-      },
-    });
-
     return this.loader.loadFiles(manifest, {
       dracoPath: C.DRACO_PATH,
-      useDraco,
+      useDraco: false,
     });
   }
 

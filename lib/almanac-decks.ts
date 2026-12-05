@@ -19,15 +19,61 @@ export type AlmanacRunePack = {
 export type AlmanacLenormandPack = {
   id: string;
   name: string;
+  badge?: string;
+};
+
+export type LenormandInset = {
+  label: string;
+  isRed: boolean;
+};
+
+/** Authentic 36-card Blue Owl playing-card insets (1 Rider .. 36 Cross). */
+export const LENORMAND_INSETS: Record<number, LenormandInset> = {
+  1: { label: "9♥", isRed: true },
+  2: { label: "6♦", isRed: true },
+  3: { label: "10♠", isRed: false },
+  4: { label: "K♥", isRed: true },
+  5: { label: "7♥", isRed: true },
+  6: { label: "K♣", isRed: false },
+  7: { label: "Q♣", isRed: false },
+  8: { label: "9♦", isRed: true },
+  9: { label: "Q♠", isRed: false },
+  10: { label: "J♦", isRed: true },
+  11: { label: "J♣", isRed: false },
+  12: { label: "7♦", isRed: true },
+  13: { label: "J♠", isRed: false },
+  14: { label: "9♣", isRed: false },
+  15: { label: "10♣", isRed: false },
+  16: { label: "6♥", isRed: true },
+  17: { label: "Q♥", isRed: true },
+  18: { label: "10♥", isRed: true },
+  19: { label: "6♠", isRed: false },
+  20: { label: "8♠", isRed: false },
+  21: { label: "8♣", isRed: false },
+  22: { label: "Q♦", isRed: true },
+  23: { label: "7♣", isRed: false },
+  24: { label: "J♥", isRed: true },
+  25: { label: "A♣", isRed: false },
+  26: { label: "10♦", isRed: true },
+  27: { label: "7♠", isRed: false },
+  28: { label: "A♥", isRed: true },
+  29: { label: "A♠", isRed: false },
+  30: { label: "K♠", isRed: false },
+  31: { label: "A♦", isRed: true },
+  32: { label: "8♥", isRed: true },
+  33: { label: "8♦", isRed: true },
+  34: { label: "K♦", isRed: true },
+  35: { label: "9♠", isRed: false },
+  36: { label: "6♣", isRed: false },
 };
 
 /**
- * Tarot decks in exact app order (`tarottree` is Tarot Tree's native #1 default).
+ * Tarot decks in exact app order (`tarottree` is Tarot Tales' native #1 default).
  */
 export const ALMANAC_TAROT_DECKS: readonly AlmanacTarotDeck[] = [
   {
     id: "tarottree",
-    name: "Tarot Tree",
+    name: "Tarot Tales",
     subtitle: "Original · Reimagined Waite",
     badge: "ORIGINAL",
     hasBack: true,
@@ -87,6 +133,7 @@ export const ALMANAC_RUNE_PACKS: readonly AlmanacRunePack[] = [
 ];
 
 export const ALMANAC_LENORMAND_PACKS: readonly AlmanacLenormandPack[] = [
+  { id: "porcelain_petit", name: "Petit Lenormand", badge: "NEW" },
   { id: "antique_petit", name: "Antique Petit" },
   { id: "obsidian_gilded", name: "Obsidian Gilded" },
   { id: "botanical_noir", name: "Botanical Noir" },

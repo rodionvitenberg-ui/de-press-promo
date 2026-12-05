@@ -66,6 +66,9 @@ const T_SOURCE_FILES = [
   "app/(legacy)/[lang]/support/page.tsx",
   "app/(legacy)/[lang]/shop/page.tsx",
   "app/(legacy)/[lang]/account/page.tsx",
+  "app/meanings/layout.tsx",
+  "app/meanings/page.tsx",
+  "app/meanings/[system]/[slug]/page.tsx",
 ];
 
 let failures = 0;

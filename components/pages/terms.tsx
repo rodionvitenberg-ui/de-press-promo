@@ -1,6 +1,8 @@
 import { type PageContentProps, type PageModule } from "./renderer";
 import {
   CookieBar,
+  PageAurora,
+  PageBackdrop,
   SceneRoot,
   SiteFooter,
   SiteHeader,
@@ -21,6 +23,8 @@ const TERMS_SECTIONS = [
 function TermsContent({ t, locale, path, href }: PageContentProps) {
   return (
     <div className="site-wrapper">
+      <PageBackdrop kind="forest" />
+      <PageAurora side="right" />
       <SiteHeader t={t} href={href} />
 
       <SiteLoader />
